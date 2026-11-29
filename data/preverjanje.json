@@ -1,8 +1,8 @@
 {
- "preverjeno": "2026-11-28T19:48:12Z",
+ "preverjeno": "2026-11-29T06:38:47Z",
  "igralcev": 581,
  "ekip": 42,
- "odstopanj": 18,
+ "odstopanj": 43,
  "lige": {
   "liga1": {
    "igralcev": 134,
@@ -13,17 +13,17 @@
   },
   "liga2": {
    "igralcev": 158,
-   "igralciUjema": 142,
+   "igralciUjema": 141,
    "neznano": 0,
    "ekip": 12,
    "ekipeUjema": 10
   },
   "liga3": {
    "igralcev": 289,
-   "igralciUjema": 289,
+   "igralciUjema": 267,
    "neznano": 0,
    "ekip": 20,
-   "ekipeUjema": 20
+   "ekipeUjema": 18
   }
  },
  "primeri": [
@@ -43,7 +43,9 @@
   "liga2 Martin Drenik: T 9/10, fg2m 47/52, fg2a 83/90, fg3m 5/8",
   "liga2 Žan Žužek: T 9/10, fg2m 19/23, fg2a 57/61, fg3m 11/14",
   "liga2 Jan Rizman: T 8/9, fg2m 35/44, fg2a 55/67, fg3m 21/24",
+  "liga2 Nejc Pirnat: T 3/4, fg2m 4/5, fg2a 6/8, toc 8/10",
   "liga2 Redni del Celje: gamesPlayed 9/10, lost 5/6, ptsPlus 699/800, ptsMinus 668/782",
-  "liga2 Redni del Grosuplje: gamesPlayed 9/10, won 3/4, ptsPlus 678/792, ptsMinus 705/806"
+  "liga2 Redni del Grosuplje: gamesPlayed 9/10, won 3/4, ptsPlus 678/792, ptsMinus 705/806",
+  "liga3 Leon Čeh: T 6/7, fg2m 4/5, toc 14/16"
  ]
 }
