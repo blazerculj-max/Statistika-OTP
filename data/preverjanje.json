@@ -1,15 +1,15 @@
 {
- "preverjeno": "2026-12-03T06:45:05Z",
- "igralcev": 583,
+ "preverjeno": "2026-12-04T07:43:05Z",
+ "igralcev": 584,
  "ekip": 42,
- "odstopanj": 25,
+ "odstopanj": 0,
  "lige": {
   "liga1": {
-   "igralcev": 134,
-   "igralciUjema": 111,
+   "igralcev": 135,
+   "igralciUjema": 135,
    "neznano": 0,
    "ekip": 10,
-   "ekipeUjema": 8
+   "ekipeUjema": 10
   },
   "liga2": {
    "igralcev": 158,
@@ -26,26 +26,5 @@
    "ekipeUjema": 20
   }
  },
- "primeri": [
-  "liga1 Jazon Krošelj: T 7/8, fg2m 17/19, fg2a 28/30, fg3m 1/2",
-  "liga1 Diante Raynard Baldwin: T 8/9, fg2m 19/22, fg2a 29/33, fg3m 7/8",
-  "liga1 Timotej Balažić: T 6/7, fg2m 4/5, fg2a 11/12, fg3m 1/2",
-  "liga1 Jon Dolničar: T 9/10, fg2m 21/23, fg2a 40/44, fg3a 18/21",
-  "liga1 Lenart Sirc: T 9/10, fg2m 31/38, fg2a 48/57, ftm 23/26",
-  "liga1 Đorđe Božić: T 9/10, fg2m 12/15, fg2a 25/29, fg3m 17/18",
-  "liga1 Urban Oman: T 7/8, fg3a 29/33, nap 4/7, obr 23/25",
-  "liga1 Uroš Šikanić: T 9/10, fg2a 18/19, fg3a 16/19, nap 11/14",
-  "liga1 Naje Abdean Smith: T 9/10, fg2m 20/26, fg2a 34/41, ftm 9/10",
-  "liga1 Galin Jarell Smith: T 6/7, fg2m 31/37, ftm 6/7, fta 14/15",
-  "liga1 Jan Rebec: T 8/9, fg3m 12/16, fg3a 38/47, toc 65/77",
-  "liga1 Sincere Tavionne Malone: T 9/10, fg2m 22/24, fg2a 55/59, toc 69/73",
-  "liga1 Teo Kugler: T 3/4, pz 1/2, pm -6/-10, MIN 6.1/8.78",
-  "liga1 Vid Lončarič: T 5/6, pm -32/-45, MIN 54.9/67.44",
-  "liga1 Nejc Zajko: T 9/10, fg2a 17/18, fg3m 3/4, fg3a 13/17",
-  "liga1 Maj Dolinšek: T 8/9, fg3a 19/20, pz 16/19, pm -85/-105",
-  "liga1 Sreten Knežević: T 2/3, fg2m 4/8, fg2a 8/18, fta 7/8",
-  "liga1 Rok Pajk: T 9/10, fg2m 23/26, fg2a 45/52, ftm 19/20",
-  "liga1 Blaž Mahkovic: T 6/7, fg2m 8/10, fg2a 17/20, fg3a 24/26",
-  "liga1 Daniel Ethan Parham Hornbuckle: T 6/7, fg2m 10/11, fg2a 27/29, fg3m 8/10"
- ]
+ "primeri": []
 }
