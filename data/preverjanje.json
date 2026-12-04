@@ -1,15 +1,15 @@
 {
- "preverjeno": "2026-12-04T07:43:05Z",
+ "preverjeno": "2026-12-04T20:36:05Z",
  "igralcev": 584,
  "ekip": 42,
- "odstopanj": 0,
+ "odstopanj": 22,
  "lige": {
   "liga1": {
    "igralcev": 135,
-   "igralciUjema": 135,
+   "igralciUjema": 115,
    "neznano": 0,
    "ekip": 10,
-   "ekipeUjema": 10
+   "ekipeUjema": 8
   },
   "liga2": {
    "igralcev": 158,
@@ -26,5 +26,26 @@
    "ekipeUjema": 20
   }
  },
- "primeri": []
+ "primeri": [
+  "liga1 Filip Pirš: T 9/10, fg2m 20/24, fg2a 36/41, fg3m 10/12",
+  "liga1 Djibril Samba Gueye: T 7/8, fg2m 8/9, fg2a 18/21, ftm 1/2",
+  "liga1 Črt Čabrilo: T 9/10, fg2m 25/27, fg2a 58/62, fg3a 48/50",
+  "liga1 Žan Mark Loboda: T 9/10, fg2m 2/3, fg2a 3/6, fg3a 14/16",
+  "liga1 Jošt Flerin: T 9/10, fg2m 27/30, fg2a 58/64, fg3m 9/10",
+  "liga1 Jusuf Karišik: T 7/8, fg2m 4/5, fg2a 12/13, fg3a 3/4",
+  "liga1 Lovro Lapajne: T 9/10, fg2m 10/12, fg2a 17/20, fg3m 10/12",
+  "liga1 Maks Ciperle: T 9/10, fg2m 45/51, fg2a 76/87, fg3a 40/42",
+  "liga1 Kameron Nathaniel Hobbs: T 8/9, fg2m 35/39, fg2a 72/78, fg3m 18/22",
+  "liga1 Lovro Fila: T 8/9, fg2m 2/3, fg2a 7/8, fg3m 9/14",
+  "liga1 Nejc Barič: T 8/9, fg2a 25/29, fg3m 6/8, fg3a 20/24",
+  "liga1 Žiga Fifolt: T 8/9, fg2m 22/23, fg2a 34/35, toc 75/77",
+  "liga1 Martin Cizej: T 8/9, fg2m 18/19, fg2a 33/34, fg3m 0/1",
+  "liga1 Nik Dragan: T 8/9, fg2m 19/23, fg2a 32/39, fg3m 15/19",
+  "liga1 Daniel Vujasinović: T 8/9, obr 20/23, pod 54/58, izg 14/15",
+  "liga1 Filip Razdevšek: T 7/8, fg2m 5/7, fg2a 11/13, fg3m 5/6",
+  "liga1 David Križanič: T 6/7, fg2m 13/17, fg2a 29/34, fg3m 9/11",
+  "liga1 Tjan Kobale: T 1/2, izg 0/1, pm -4/-8, efe -1/-2",
+  "liga1 Cardell Cornelius Bailey Jr: T 1/2, fg2m 4/5, fg2a 4/7, fg3m 1/2",
+  "liga1 Teodor Pelemiš: T 1/2, pm -4/-8, MIN 3.6/5.38"
+ ]
 }
