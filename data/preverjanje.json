@@ -1,8 +1,8 @@
 {
- "preverjeno": "2026-12-04T20:36:05Z",
+ "preverjeno": "2026-12-05T06:57:14Z",
  "igralcev": 584,
  "ekip": 42,
- "odstopanj": 22,
+ "odstopanj": 44,
  "lige": {
   "liga1": {
    "igralcev": 135,
@@ -20,10 +20,10 @@
   },
   "liga3": {
    "igralcev": 291,
-   "igralciUjema": 291,
+   "igralciUjema": 271,
    "neznano": 0,
    "ekip": 20,
-   "ekipeUjema": 20
+   "ekipeUjema": 18
   }
  },
  "primeri": [
