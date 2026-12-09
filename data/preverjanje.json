@@ -1,15 +1,15 @@
 {
- "preverjeno": "2026-12-09T03:32:28Z",
+ "preverjeno": "2026-12-09T20:22:38Z",
  "igralcev": 597,
  "ekip": 42,
- "odstopanj": 0,
+ "odstopanj": 20,
  "lige": {
   "liga1": {
    "igralcev": 137,
-   "igralciUjema": 137,
+   "igralciUjema": 119,
    "neznano": 0,
    "ekip": 10,
-   "ekipeUjema": 10
+   "ekipeUjema": 8
   },
   "liga2": {
    "igralcev": 162,
@@ -26,5 +26,26 @@
    "ekipeUjema": 20
   }
  },
- "primeri": []
+ "primeri": [
+  "liga1 Nejc Zajko: T 10/11, fg2a 18/19, fg3m 4/6, fg3a 17/19",
+  "liga1 Maj Dolinšek: T 9/10, pz 19/20, pm -105/-109, MIN 151.5/157.2",
+  "liga1 Sreten Knežević: T 3/4, fg2m 8/14, fg2a 18/31, ftm 4/5",
+  "liga1 Rok Pajk: T 10/11, fg2m 26/29, fg2a 52/56, fg3m 2/5",
+  "liga1 Samed Grošić: T 9/10, fg2a 26/27, fg3a 22/25, ftm 19/23",
+  "liga1 Matej Rojc: T 9/10, fg2m 6/8, fg2a 19/22, ftm 19/23",
+  "liga1 Lovro Bolhar: T 9/10, fg2m 19/20, fg2a 37/43, fg3m 5/6",
+  "liga1 Ričards Daniels Vanags: T 9/10, fg2m 46/51, fg2a 70/79, fg3m 14/16",
+  "liga1 Marko Sanabor: T 6/7, fg2a 6/7, nap 1/2, obr 6/7",
+  "liga1 Luka Majstorović: T 9/10, fg2m 45/48, fg2a 68/72, fg3a 8/9",
+  "liga1 Xavier Romar Lipscomb: T 9/10, fg2m 22/24, fg2a 37/40, fg3m 8/10",
+  "liga1 Nik Urbanija: T 8/9, fg2m 12/13, fg2a 27/29, fg3m 6/12",
+  "liga1 Filip Horvat: T 8/9, fg2m 6/7, fg2a 11/12, fg3a 22/24",
+  "liga1 Urban Durnik: T 9/10, fg2m 28/33, fg2a 49/57, ftm 8/11",
+  "liga1 Domen Močnik: T 9/10, fg2m 18/21, fg2a 27/32, fg3m 20/21",
+  "liga1 Tine Kotnik: T 8/9, fg2a 29/32, nap 11/12, obr 10/11",
+  "liga1 Žan Kosič: T 2/3, fg2a 5/6, fg3m 1/4, fg3a 6/14",
+  "liga1 Jakob Lovrenc Čebašek: T 2/3, fg2m 2/3, fg2a 10/14, fg3m 3/4",
+  "liga1 Redni del GGD Šenčur: gamesPlayed 9/10, lost 2/3, ptsPlus 790/870, ptsMinus 717/800",
+  "liga1 Redni del Šentjur: gamesPlayed 10/11, won 1/2, ptsPlus 691/774, ptsMinus 850/930"
+ ]
 }
