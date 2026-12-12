@@ -1,30 +1,49 @@
 {
- "preverjeno": "2026-12-12T05:35:29Z",
- "igralcev": 597,
+ "preverjeno": "2026-12-12T21:55:09Z",
+ "igralcev": 606,
  "ekip": 42,
- "odstopanj": 0,
+ "odstopanj": 18,
  "lige": {
   "liga1": {
    "igralcev": 137,
-   "igralciUjema": 137,
+   "igralciUjema": 121,
    "neznano": 0,
    "ekip": 10,
-   "ekipeUjema": 10
+   "ekipeUjema": 8
   },
   "liga2": {
-   "igralcev": 162,
-   "igralciUjema": 162,
+   "igralcev": 163,
+   "igralciUjema": 163,
    "neznano": 0,
    "ekip": 12,
    "ekipeUjema": 12
   },
   "liga3": {
-   "igralcev": 298,
-   "igralciUjema": 298,
+   "igralcev": 306,
+   "igralciUjema": 306,
    "neznano": 0,
    "ekip": 20,
    "ekipeUjema": 20
   }
  },
- "primeri": []
+ "primeri": [
+  "liga1 Kameron Nathaniel Hobbs: T 10/11, fg2m 46/51, fg2a 88/103, fg3m 26/27",
+  "liga1 Lovro Fila: T 10/11, fg2m 3/4, fg2a 8/10, fg3m 14/15",
+  "liga1 Nejc Barič: T 10/11, fg2m 11/12, fg2a 37/40, fg3a 30/32",
+  "liga1 Žiga Fifolt: T 10/11, fg2m 25/32, fg2a 39/47, fg3a 4/5",
+  "liga1 Martin Cizej: T 10/11, fg2m 24/26, fg2a 40/44, fg3a 4/5",
+  "liga1 Nik Dragan: T 10/11, fg2m 26/32, fg2a 45/51, fg3m 19/20",
+  "liga1 Filip Razdevšek: T 8/9, fg2m 7/8, fg2a 13/17, fg3m 6/8",
+  "liga1 Jalen Alan Reynolds: T 10/11, fg2m 31/32, fg2a 63/66, ftm 19/20",
+  "liga1 Jan Dornik: T 10/11, fg2m 38/43, fg2a 62/70, fg3m 6/7",
+  "liga1 Tadej Ferme: T 10/11, fg2a 7/8, fg3m 12/13, fg3a 46/50",
+  "liga1 Jalen Ishua Benjamin: T 10/11, fg2m 29/38, fg2a 69/84, fg3a 48/49",
+  "liga1 Rok Kozel: T 7/8, fg2m 15/19, fg2a 22/31, fg3m 2/6",
+  "liga1 Aljaž Toplišek: T 9/10, fg2m 14/18, fg2a 22/26, toc 32/40",
+  "liga1 Rok Nemanič: T 10/11, fg2a 27/31, fg3a 52/57, ftm 12/16",
+  "liga1 Bojan Marković: T 10/11, fg2a 51/52, fg3a 2/3, pod 7/8",
+  "liga1 Cardell Cornelius Bailey Jr: T 3/4, fg2m 5/6, fg2a 8/9, fg3m 2/3",
+  "liga1 Redni del Hopsi Polzela: gamesPlayed 10/11, won 7/8, ptsPlus 843/921, ptsMinus 735/811",
+  "liga1 Redni del Rogaška: gamesPlayed 10/11, lost 5/6, ptsPlus 708/784, ptsMinus 811/889"
+ ]
 }
