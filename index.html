@@ -2306,6 +2306,14 @@ select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
 .preverjeno{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mut);margin:10px 2px 0;line-height:1.4}
 .preverjeno .ic{width:14px;height:14px;flex-shrink:0;color:var(--green)}
 .preverjeno.ne,.preverjeno.ne .ic{color:var(--red)}
+/* Igralci brez ozadja */
+.hero-photo.z-izrezom{background:radial-gradient(95% 70% at 50% 100%,color-mix(in srgb,var(--hc) 70%,transparent),transparent 72%),linear-gradient(160deg,color-mix(in srgb,var(--hc) 30%,var(--card)),var(--card) 85%)}
+.hero-photo.z-izrezom::after{display:none}
+.hero-izrez{position:absolute;left:50%;bottom:0;height:92%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+.pp-photo-wrap.z-izrezom{width:118px;height:150px}
+.pp-izrez-oz{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:radial-gradient(85% 70% at 50% 100%,color-mix(in srgb,var(--hc) 75%,transparent),transparent 72%),color-mix(in srgb,var(--hc) 14%,var(--card2))}
+.pp-izrez{position:absolute;left:50%;bottom:0;height:95%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+@media(max-width:640px){.pp-photo-wrap.z-izrezom{width:84px;height:108px}}
 /* Peterke */
 .pt-seznam{display:flex;flex-direction:column;gap:8px}
 .pt-v,.pt-i{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,54px);gap:6px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px}
@@ -3560,6 +3568,35 @@ function teamLogoLocal(name){
   return uuid ? {local:LOCAL_IMG_BASE+uuid+'.png', remote:'https://api.kzs.si/public/images/'+uuid} : null;
 }
 
+// Igralec brez ozadja (data/izrezi, scripts/izrezi_igralce.py). Kjer izreza ni,
+// _izrezNapaka pokaže izvirno fotografijo.
+function playerCutoutUrl(pid){
+  const uuid=_playerPhotos[pid];
+  return uuid ? 'data/izrezi/'+uuid+'.webp' : null;
+}
+function playerCutoutLocal(pid){
+  const u=playerCutoutUrl(pid);
+  return u ? {local:u, remote:null} : null;
+}
+function _izrezNapaka(img,izvirnik){
+  img.onerror=null;
+  const ovoj=img.closest('.z-izrezom');
+  if(ovoj)ovoj.classList.remove('z-izrezom');
+  if(izvirnik){ img.className=img.dataset.fb||''; img.src=izvirnik; }
+  else img.remove();
+}
+// Barva ekipe iz njenega logotipa (scripts/barve_ekip.py); TEAM_COLORS pozna le
+// del klubov, ostali so bili oranžni.
+// Naloži se takoj ob zagonu; nalaganje podatkov počaka nanjo (majhna datoteka),
+// da prvi izris ni v napačnih barvah.
+let _BARVE_EKIP={};
+const _barveObljuba=fetch(GITHUB_RAW+'/barve_ekip.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{})
+  .then(d=>{_BARVE_EKIP=d||{};}).catch(()=>{});
+function barvaEkipe(ime){
+  const n=String(ime||'').split(' / ')[0].trim();
+  return _BARVE_EKIP[n]||_BARVE_EKIP[normalizeTeamName(n)]||TEAM_COLORS[n]||'#f97316';
+}
+
 function teamLogoUrl(teamName){
   const uuid=_teamLogos[teamName];
   return uuid ? LOCAL_IMG_BASE+uuid+'.png' : null;
@@ -3911,7 +3948,7 @@ async function tryFastPregled(lg){
   _fastTece=lg+'/'+_currentSeason;
   try{
     // Arhivske sezone imajo svoj pregled (…_pregled_s26.json); če ga ni, tiho odnehamo.
-    const r=await fetch(seasonFileUrl(lg+'_pregled'),{cache:'no-cache'});
+    const [r]=await Promise.all([fetch(seasonFileUrl(lg+'_pregled'),{cache:'no-cache'}),_barveObljuba]);
     if(!r.ok)return;
     const d=await r.json();
     if(!d.players||!d.players.length)return;
@@ -4142,6 +4179,7 @@ function loadAllData(){
 async function _loadAllData() {
   window._fullDataLoaded = false;
   try {
+    await _barveObljuba;
     pokaziOverlay('loading-overlay');
     setProgress(0, 'Pripravljam...');
     // Skeleton v glavni tabeli (občutek hitrosti)
@@ -7044,6 +7082,20 @@ function _kcSesterokotnik(x,cx,cy,r){
   for(let i=0;i<6;i++){ const a=Math.PI/180*(60*i-90); const px=cx+r*Math.cos(a), py=cy+r*Math.sin(a); i?x.lineTo(px,py):x.moveTo(px,py); }
   x.closePath();
 }
+// Izrezan igralec na barvi ekipe: sij od spodaj, senca, poravnan na spodnji rob.
+function _kcIzrez(x,img,X,Y,w,h,barva,{visina=.95}={}){
+  // Sij je elipsa, ki pojenja znotraj okvirja — pravokoten sij je pustil viden rob.
+  x.save(); x.translate(X+w/2,Y+h*.64); x.scale(w*.49,h*.36);
+  const g=x.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,_kcA(barva,.75)); g.addColorStop(.5,_kcA(barva,.32)); g.addColorStop(1,_kcA(barva,0));
+  x.fillStyle=g; x.fillRect(-1,-1,2,2); x.restore();
+  let vh=h*visina, vw=img.naturalWidth*vh/img.naturalHeight;
+  if(vw>w*1.05){ vw=w*1.05; vh=img.naturalHeight*vw/img.naturalWidth; }
+  x.save();
+  x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=Math.round(h*.05); x.shadowOffsetY=Math.round(h*.015);
+  x.drawImage(img,X+(w-vw)/2,Y+h-vh,vw,vh);
+  x.restore();
+}
 // Začetnici namesto fotografije (igralec brez slike pri KZS)
 function _kcZacetnici(x,ime,X,Y,w,h,barva,brezPodlage){
   if(!brezPodlage){   // podlaga zbledi v desno, kot fotografija
@@ -7099,7 +7151,7 @@ async function open2KCard(pIdx){
   draw2KCard({
     pid:merged[F.pid], name:merged[F.name], team:teamLabel, born:merged[F.born], games:merged[F.T],
     ovr, ovrVir, mesto, nKartic:ovri.length, atributi, badges, sezona,
-    color:TEAM_COLORS[prva]||'#f97316',
+    color:barvaEkipe(prva),
     logoUrl:teamLogoUrl(prva),
     photoUrl:playerPhotoUrl(merged[F.pid]),
     logoLocal:teamLogoLocal(teamLabel),
@@ -7133,7 +7185,8 @@ async function _kcKarticaPodlaga(x,d){
   const K=_KC, {W,H,O,R}=_KK, col=d.color;
   x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   await _kcPisave();
-  const [foto,logo]=await Promise.all([_loadImg(d.photoLocal||d.photoUrl,{w:700}),_loadImg(d.logoLocal||d.logoUrl,{w:200})]);
+  const [foto,logo,izrez]=await Promise.all([_loadImg(d.photoLocal||d.photoUrl,{w:700}),_loadImg(d.logoLocal||d.logoUrl,{w:200}),
+    d.pid?_loadImg(playerCutoutLocal(d.pid)):null]);
   x.fillStyle='#050506'; x.fillRect(0,0,W,H);
   x.save(); _kcRR(x,O,O,W-2*O,H-2*O,R); x.clip();     // restore v _kcKarticaOkvir
   x.fillStyle=K.KARTA; x.fillRect(0,0,W,H);
@@ -7146,7 +7199,8 @@ async function _kcKarticaPodlaga(x,d){
   x.restore();
   // fotografija desno; brez nje velik, zbledel logo ekipe (ali začetnici)
   const fX=360, fY=O, fW=W-O-fX, fH=860-O;
-  if(!_kcFoto(x,foto,fX,fY,fW,fH,{levo:300,spodaj:400,vinjeta:.78})){
+  if(izrez) _kcIzrez(x,izrez,fX,fY+40,fW,fH-40,col,{visina:.96});
+  else if(!_kcFoto(x,foto,fX,fY,fW,fH,{levo:300,spodaj:400,vinjeta:.78})){
     x.save(); x.globalAlpha=.16;
     if(logo){ const v=440, sk=Math.min(v/logo.naturalWidth,v/logo.naturalHeight);
       try{ x.drawImage(logo, fX+fW/2-logo.naturalWidth*sk/2+40, 330-logo.naturalHeight*sk/2, logo.naturalWidth*sk, logo.naturalHeight*sk); }catch(e){} }
@@ -7340,7 +7394,7 @@ function openShareCard(pIdx,znak){
   drawShareCard({
     pid:merged[F.pid], name:merged[F.name], team:teamLabel, born:merged[F.born], games:merged[F.T],
     pts:merged[F.toc]/t, tocMesto, min:polna?merged[F.MIN]/t:null, forma, ploscice, znak,
-    color:TEAM_COLORS[prva]||'#f97316',
+    color:barvaEkipe(prva),
     logoUrl:teamLogoUrl(prva),
     photoUrl:playerPhotoUrl(merged[F.pid]),
     logoLocal:teamLogoLocal(teamLabel),
@@ -7461,6 +7515,8 @@ async function _loadImg(input, opts){
       'https://images.weserv.nl/?url='+encodeURIComponent(bare)+enh,
       'https://corsproxy.io/?url='+encodeURIComponent(input),
       'https://api.allorigins.win/raw?url='+encodeURIComponent(input)];
+  }else if(!input.remote){
+    sources=[input.local].filter(Boolean);       // samo lastna datoteka (npr. izrez)
   }else{
     const bare=(input.remote||'').replace(/^https?:\/\//,'');
     const wsrvEnh='https://wsrv.nl/?url='+encodeURIComponent(bare)+enh;
@@ -7529,7 +7585,7 @@ function setRoundCardFormat(fmt){
 // statistika tekla čez desni rob.
 async function _kcPeterkaIgralec(x,e,o){
   const K=_KC, {X,Y,w,h,mvp,story,ACC,mesto}=o;
-  const tc=TEAM_COLORS[e.game.team]||ACC;
+  const tc=barvaEkipe(e.game.team);
   const r=mvp?30:22;
   // podlaga
   x.save(); _kcRR(x,X,Y,w,h,r); x.clip();
@@ -7539,8 +7595,10 @@ async function _kcPeterkaIgralec(x,e,o){
   x.fillStyle=sij; x.fillRect(X,Y,w,h);
   // fotografija levo, desni rob zbledi v kartico
   const fW=Math.round(mvp?(story?400:310):(story?190:150));
-  const im=await _loadImg(playerPhotoLocal(e.p[F.pid]),{w:fW*2});
-  if(!_kcFoto(x,im,X,Y,fW,h,{desno:Math.round(fW*0.38),vinjeta:.45})) _kcZacetnici(x,e.p[F.name],X,Y,fW,h,tc);
+  const izrez=await _loadImg(playerCutoutLocal(e.p[F.pid]));
+  const im=izrez?null:await _loadImg(playerPhotoLocal(e.p[F.pid]),{w:fW*2});
+  if(izrez) _kcIzrez(x,izrez,X,Y+(mvp?18:10),fW,h-(mvp?18:10),tc,{visina:.97});
+  else if(!_kcFoto(x,im,X,Y,fW,h,{desno:Math.round(fW*0.38),vinjeta:.45})) _kcZacetnici(x,e.p[F.name],X,Y,fW,h,tc);
   x.restore();
   if(mvp){ _kcRR(x,X+1,Y+1,w-2,h-2,r); x.strokeStyle=_kcA(ACC,.55); x.lineWidth=2; x.stroke(); }
   // logo ekipe v desnem zgornjem kotu MVP kartice (nad priimkom, zato ga ne prekrije)
@@ -8974,7 +9032,13 @@ function showPlayer(idx){
       <div class="pp-hero-top">
         <div style="display:flex;align-items:center;gap:16px">
           ${(()=>{
-            const photo=playerPhotoUrl(p[F.pid]);
+            const photo=playerPhotoUrl(p[F.pid]), izr=playerCutoutUrl(p[F.pid]);
+            if(izr){
+              return `<div class="pp-photo-wrap z-izrezom" style="--hc:${barvaEkipe(p[F.team])}">
+                <div class="pp-izrez-oz"><img src="${izr}" alt="${p[F.name]}" class="pp-izrez" data-fb="pp-photo" onerror="_izrezNapaka(this,'${photo||''}')"></div>
+                <span class="pp-photo-logo">${teamLogoHtml(p[F.team],26)}</span>
+              </div>`;
+            }
             if(photo){
               return `<div class="pp-photo-wrap">
                 <img src="${photo}" alt="${p[F.name]}" class="pp-photo" onerror="_ppPhotoErr(this,'${p[F.name].split(' ').map(x=>x[0]).join('').slice(0,2)}')">
@@ -11597,18 +11661,19 @@ function renderPregled(){
   // ══ JUNAK: Vodilni za MVP (čez celo širino, fotka + ekipna barva) ══
   if(mvp){
     const p=mvp.p, t=Math.max(p[F.T],1);
-    const tc=TEAM_COLORS[p[F.team]]||lgColor;
+    const tc=barvaEkipe(p[F.team])||lgColor;
     const ini=(p[F.name]||'').split(' ').map(w=>w[0]).join('').slice(0,2);
     const pIdx=P.findIndex(z=>z[F.pid]===p[F.pid]);
-    const ph=playerPhotoUrl(p[F.pid]);
+    const ph=playerPhotoUrl(p[F.pid]), izr=playerCutoutUrl(p[F.pid]);
     // bElo rang igralca (kontekst)
     const beRank=beTop.length?(()=>{const all=Object.entries(ratings).map(([pid,be])=>({pid:parseInt(pid),be,...meta[pid]})).filter(x=>x.games>=3).sort((a,b)=>b.be-a.be);const idx=all.findIndex(x=>x.pid===p[F.pid]);return idx>=0?idx+1:null;})():null;
     // Fotografija zapolni svoj stolpec; ce je ni, ostane barvna ploskev z
     // inicialkami — kartica se tako ne sesede, ampak le izgubi obraz.
     // Inicialke so PRVE v DOM, fotografija cez njih — tako se pokazejo samo,
     // kadar slike ni ali se ne nalozi (onerror jo odstrani).
-    const av=`<div class="hero-photo"><div class="hero-fb">${ini}</div>`+
-      (ph?`<img src="${ph}" class="hero-img" onerror="this.remove()">`:'')+
+    const av=`<div class="hero-photo${izr?' z-izrezom':''}"><div class="hero-fb">${ini}</div>`+
+      (izr?`<img src="${izr}" class="hero-izrez" data-fb="hero-img" alt="" onerror="_izrezNapaka(this,'${ph||''}')">`
+        :ph?`<img src="${ph}" class="hero-img" onerror="this.remove()">`:'')+
       `</div>`;
     const toc=(p[F.toc]/t).toFixed(1), sk=((p[F.nap]+p[F.obr])/t).toFixed(1), as=(p[F.pod]/t).toFixed(1), efe=(p[F.efe]/t).toFixed(1);
     html+=`<div class="hero-card" onclick="showPlayer(${pIdx})" style="--hc:${tc}">

@@ -33,7 +33,9 @@ self.addEventListener('fetch', (e) => {
   // Slike: predpomnilnik najprej. Datoteka je poimenovana po UUID-ju in se ne
   // spreminja (KZS ob zamenjavi dodeli novega). Prej je šla vsaka fotografija ob
   // vsakem ogledu znova čez mrežo, kar je na telefonu pomenilo megabajte.
-  if (new URL(req.url).pathname.includes('/data/images/')) {
+  // Enako izrezi igralcev (data/izrezi/{uuid}.webp).
+  const pot = new URL(req.url).pathname;
+  if (pot.includes('/data/images/') || pot.includes('/data/izrezi/')) {
     e.respondWith(
       (async () => {
         const cache = await caches.open(SLIKE);

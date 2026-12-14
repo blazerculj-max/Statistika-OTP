@@ -1,0 +1,44 @@
+# Igralci brez ozadja (data/izrezi) za Pregled, profil, Peterko kola in 2K kartico.
+# Izrez je del macOS (Vision), zato teče na GitHubovem računalniku z macOS, ločeno
+# od glavnega posodabljanja (ubuntu). Obdela samo nove fotografije; če jih ni,
+# konča v nekaj sekundah. Za javni repozitorij so ti zagoni brezplačni.
+name: Izrezi igralcev
+
+on:
+  schedule:
+    - cron: '40 5 * * *'      # enkrat na dan, ko je glavno posodabljanje mirno
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: izrezi
+  cancel-in-progress: false
+
+jobs:
+  izrezi:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Izreži nove fotografije
+        run: |
+          pip install --quiet pillow
+          python scripts/izrezi_igralce.py
+          python scripts/barve_ekip.py
+
+      - name: Commit in push
+        run: |
+          git config --global user.name "GitHub Actions Bot"
+          git config --global user.email "actions@github.com"
+          git add data/izrezi data/barve_ekip.json
+          git diff --staged --quiet && exit 0
+          git commit -m "Auto: izrezi igralcev $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 15; done
+          exit 1
