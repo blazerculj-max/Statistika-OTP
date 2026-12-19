@@ -1,30 +1,51 @@
 {
- "preverjeno": "2026-12-19T16:50:48Z",
+ "preverjeno": "2026-12-19T21:02:55Z",
  "igralcev": 608,
  "ekip": 42,
- "odstopanj": 0,
+ "odstopanj": 278,
  "lige": {
   "liga1": {
    "igralcev": 138,
-   "igralciUjema": 138,
+   "igralciUjema": 85,
    "neznano": 0,
    "ekip": 10,
-   "ekipeUjema": 10
+   "ekipeUjema": 4
   },
   "liga2": {
    "igralcev": 163,
-   "igralciUjema": 163,
+   "igralciUjema": 83,
    "neznano": 0,
    "ekip": 12,
-   "ekipeUjema": 12
+   "ekipeUjema": 4
   },
   "liga3": {
    "igralcev": 307,
-   "igralciUjema": 307,
+   "igralciUjema": 188,
    "neznano": 0,
    "ekip": 20,
-   "ekipeUjema": 20
+   "ekipeUjema": 8
   }
  },
- "primeri": []
+ "primeri": [
+  "liga1 Nejc Zajko: T 11/12, obr 5/7, pod 18/22, sto 6/7",
+  "liga1 Maj Dolinšek: T 10/11, fg2a 15/16, obr 14/16, pod 7/8",
+  "liga1 Sreten Knežević: T 4/5, fg2m 14/17, fg2a 31/37, ftm 5/7",
+  "liga1 Rok Pajk: T 11/12, fg2m 29/33, fg2a 56/61, fg3m 5/6",
+  "liga1 Filip Pirš: T 10/11, fg2m 24/28, fg2a 41/48, fg3m 12/14",
+  "liga1 Djibril Samba Gueye: T 8/9, fg2m 9/10, fg2a 21/22, toc 26/28",
+  "liga1 Črt Čabrilo: T 11/12, fg2m 30/35, fg2a 70/79, fg3m 15/16",
+  "liga1 Žan Mark Loboda: T 11/12, fg2a 11/12, fg3m 6/7, fg3a 20/22",
+  "liga1 Jošt Flerin: T 11/12, fg2m 33/39, fg2a 72/81, fg3a 36/38",
+  "liga1 Jusuf Karišik: T 9/10, fg2a 13/15, ftm 1/2, fta 1/3",
+  "liga1 Lovro Lapajne: T 11/12, fg2m 13/16, fg2a 23/27, fg3a 34/37",
+  "liga1 Kameron Nathaniel Hobbs: T 11/12, fg2m 51/58, fg2a 103/116, fg3m 27/28",
+  "liga1 Lovro Fila: T 11/12, fg3m 15/17, fg3a 33/37, toc 53/59",
+  "liga1 Nejc Barič: T 11/12, fg2m 12/15, fg2a 40/44, fg3m 10/11",
+  "liga1 Žiga Fifolt: T 11/12, fg2m 32/37, fg2a 47/54, fg3m 2/3",
+  "liga1 Martin Cizej: T 11/12, fg2m 26/30, fg2a 44/51, fg3m 1/2",
+  "liga1 Nik Dragan: T 11/12, fg2m 32/34, fg2a 51/53, fg3m 20/21",
+  "liga1 Filip Razdevšek: T 9/10, fg2m 8/9, fg2a 17/20, fg3a 14/17",
+  "liga1 Taij Pesjak: T 10/11, fg2m 27/31, fg2a 50/56, fg3m 18/20",
+  "liga1 Mahmoud Bangura: T 10/11, fg2m 48/49, fg2a 71/77, fg3a 23/24"
+ ]
 }
