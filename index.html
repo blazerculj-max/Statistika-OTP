@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="assets/skl.css">
 <link rel="stylesheet" href="assets/highlights.css">
 <link rel="stylesheet" href="assets/portal.css">
+<link rel="stylesheet" href="assets/tehnicne.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -228,12 +229,12 @@
 <div class="content">
   <div class="sk-context">
     <label class="sk-league"><span id="hdr-title">Liga OTP banka</span>
-      <select id="sk-league" aria-label="Izberi ligo" onchange="switchLeague(this.value)">
+      <select id="sk-league" aria-label="Izberi ligo" onchange="Tehnicne.change('league',this.value)">
         <option value="liga1">Liga OTP banka</option><option value="liga2">2. SKL</option><option value="liga3">3. SKL</option>
       </select>
     </label>
     <button id="ct-my" class="ct-btn" aria-label="Moji klubi in igralci" onclick="Court.mine()">☆</button>
-    <select id="season-select" class="hdr-select" aria-label="Sezona" onchange="switchSeason(parseInt(this.value))" style="display:none"></select>
+    <select id="season-select" class="hdr-select" aria-label="Sezona" onchange="Tehnicne.change('season',this.value)" style="display:none"></select>
   </div>
   <div id="tab-ekipe" class="tab active">
     <div class="ctrls">
@@ -549,6 +550,7 @@
 <div id="tab-teamstats" class="tab">
     <div id="teamstats-wrap"></div>
   </div>
+  <div id="tab-tehnicne" class="tab"><div id="tf-root" class="pl-root"></div></div>
   <div id="tab-sodniki" class="tab">
     <div id="sodniki-wrap"></div>
   </div>
@@ -611,7 +613,8 @@
 <script src="assets/highlights.js?v=3"></script>
 <script src="assets/studio.js?v=3"></script>
 <script src="assets/portal.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/tehnicne.js"></script>
+<script src="assets/app.js?v=4"></script>
 
 <div id="mobile-nav" style="display:none">
   <button class="mbn-btn active" id="mbn-pregled" onclick="showTab('pregled')">
@@ -673,6 +676,7 @@
     <div class="mm-sk">Okoli lige</div>
     <div class="mm-grid">
       <button class="mm-item" style="--i:17" onclick="mmGo('sodniki')"><span class="mm-ic"><svg class="ic"><use href="#i-piscalka"/></svg></span><span>Sodniki</span></button>
+      <button class="mm-item" style="--i:17" onclick="mmGo('tehnicne')"><span class="mm-ic"><svg class="ic"><use href="#i-piscalka"/></svg></span><span>Tehnične napake</span></button>
       <button class="mm-item" style="--i:18" onclick="mmGo('obisk')"><span class="mm-ic"><svg class="ic"><use href="#i-ljudje"/></svg></span><span>Obisk tekem</span></button>
       <button class="mm-item" style="--i:19" onclick="mmGo('social')"><span class="mm-ic"><svg class="ic"><use href="#i-kamera"/></svg></span><span>Social</span></button>
     </div>
@@ -713,6 +717,7 @@
   <button class="nb adg-item" onclick="showTab('napovedi');closeAnalyticsMenu()"><svg class="ic"><use href="#i-iskre"/></svg>Napovedi</button>
   <div class="adg-title">Okoli lige</div>
   <button class="nb adg-item" onclick="showTab('sodniki');closeAnalyticsMenu()"><svg class="ic"><use href="#i-piscalka"/></svg>Sodniki</button>
+  <button class="nb adg-item" onclick="showTab('tehnicne');closeAnalyticsMenu()"><svg class="ic"><use href="#i-piscalka"/></svg>Tehnične napake</button>
   <button class="nb adg-item" onclick="showTab('obisk');closeAnalyticsMenu()"><svg class="ic"><use href="#i-ljudje"/></svg>Obisk tekem</button>
   <button class="nb adg-item" onclick="showTab('social');closeAnalyticsMenu()"><svg class="ic"><use href="#i-kamera"/></svg>Social</button>
   <button class="adg-item adg-osvezi" onclick="closeAnalyticsMenu();cacheClear()"><svg class="ic"><use href="#i-osvezi"/></svg>Osveži podatke</button>

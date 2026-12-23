@@ -1953,7 +1953,12 @@ async function _routeApply(r){
       if(naVstopu && r.liga !== '3x3' && typeof selectLeague==='function'){
         selectLeague(r.liga);              // nalozi ligo in skrije vstopni zaslon
       } else if(r.liga !== currentLeague){
+        const keep=Tehnicne.keepForDetail(r.kind);
         await switchLeague(r.liga);
+        if(keep){
+          showTabDirect('tehnicne');
+          Tehnicne.resume();
+        }
       }
       if(hero) hero.style.display='none';  // 3x3 nima selectLeague()
     }
@@ -1968,6 +1973,8 @@ async function _routeApply(r){
       showTeamProfile(r.arg);
     } else if(r.kind === 'tekma' && r.arg){
       await openMatch(parseInt(r.arg,10));
+    } else if(r.kind==='tehnicne'){
+      Tehnicne.route(r.arg);
     } else if(r.kind==='skavt'&&r.arg){
       Portal.scout(r.arg);
     } else if(r.kind==='dan'&&r.arg&&/^\d{4}-\d{2}-\d{2}$/.test(r.arg)&&Number.isFinite(Date.parse(r.arg))){
@@ -2089,7 +2096,7 @@ const STRAN_NASLOV={
   mvp:['MVP','mvp'], iskanje:['Iskanje'], transferji:['Prestopi'], mladi:['Mladi',null,'Slovenske mladinske lige'],
   compare:['Primerjava igralcev'], rekordi:['Rekordi'], starost:['Starost'], nerd:['Nerd statistika'],
   teamstats:['Ekipna statistika'], power:['Power Ranking','power'], belo:['bElo','belo'], h2h:['Medsebojno'],
-  race:['Po krogih'], seznum:['Sezona v številkah'], napovedi:['Napovedi'], sodniki:['Sodniki'],
+  race:['Po krogih'], seznum:['Sezona v številkah'], napovedi:['Napovedi'], sodniki:['Sodniki'], tehnicne:['Tehnične napake'],
   obisk:['Obisk tekem'], social:['Social']
 };
 function _stranGlava(t){
@@ -2120,7 +2127,7 @@ function _showTab(t){
   if(!tabEl){console.warn('showTab: ni elementa tab-'+t);return;}
   tabEl.classList.add('active');
   _routeWrite([currentLeague,t],true);
-  if(!tabEl.querySelector('.pl-compact')&&['lestvica','liga','ekipe','teamstats','forma','utrinki','simulator','skavt','tekme','dan'].includes(t)){
+  if(!tabEl.querySelector('.pl-compact')&&['lestvica','liga','ekipe','teamstats','forma','utrinki','simulator','skavt','tekme','dan','tehnicne'].includes(t)){
     const c=document.createElement('button');c.className='ct-btn pl-compact';c.textContent='Strnjeno';c.onclick=()=>Portal.compact(true);
     (tabEl.querySelector('.stran-h')||tabEl).append(c);Portal.compact();
   }
@@ -2142,6 +2149,7 @@ function _showTab(t){
   if(t==='mvp')renderMVP();
   if(t==='race')initRaceChart();
   if(t==='sodniki')renderSodniki();
+  if(t==='tehnicne')Tehnicne.show();
   if(t==='teamstats')renderTeamStats();
   if(t==='rekordi')renderRekordi();
   if(t==='mladi')renderMladi();
@@ -2914,7 +2922,7 @@ async function openMatch(matchId){
       })()}
     </div>
     <div class="mo-body">
-      <div class="pl-share">${Portal.share("tekma",matchId)}</div>${Court.tools(matchInfo)}
+      <div class="pl-share">${Portal.share("tekma",matchId)}${matchInfo.status==='FINISHED'?Tehnicne.button('tekma',matchId):''}</div>${Court.tools(matchInfo)}
       <div class="mo-section" id="mo-facts"></div>
       ${Court.replay(matchInfo)|| (momentumSVG?`<div class="mo-section"><div class="mo-section-title">POTEK TEKME</div><div class="momentum-wrap">${momentumSVG}</div></div>`:'')}
       ${(()=>{
@@ -3032,7 +3040,7 @@ async function openMatch(matchId){
   }
 }
 
-function closeMatch(){Court.stop();skrijOverlay('match-overlay');document.body.style.overflow='';_routeWrite([currentLeague,_routeTab()]);liveMatchId=null;if(pbpRefreshTimer){clearInterval(pbpRefreshTimer);pbpRefreshTimer=null;}if(liveBoxTimer){clearInterval(liveBoxTimer);liveBoxTimer=null;}window._moLiveRerendered=false;}
+function closeMatch(){Court.stop();skrijOverlay('match-overlay');document.body.style.overflow='';_routeWrite(Tehnicne.returnPath(_routeTab()));liveMatchId=null;if(pbpRefreshTimer){clearInterval(pbpRefreshTimer);pbpRefreshTimer=null;}if(liveBoxTimer){clearInterval(liveBoxTimer);liveBoxTimer=null;}window._moLiveRerendered=false;}
 
 function drawMomentum(changes,c1,c2,t1,t2){
   const w=matchMedia("(max-width:640px)").matches?340:600,h=154,pad=23;
@@ -4902,7 +4910,7 @@ function showTeamProfile(teamName){
       </div>
     </div>
     <div class="tp-body">
-      <div class="ct-actions">${Court.teamStar(teamName)}${Portal.team(teamName)}</div>
+      <div class="ct-actions">${Court.teamStar(teamName)}${Portal.team(teamName)}${Tehnicne.button('ekipa',teamName)}</div>
       ${form?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="font-size:.7rem;color:var(--mut);font-family:var(--fm);letter-spacing:.08em">FORMA</span><div style="display:flex;gap:4px">${form}</div></div>`:''}
       ${(()=>{const tt=drawTeamTrend(teamName,color);return tt?`<div class="sec-head" style="--sh-c:${color};margin-top:0">Forma skozi sezono</div>${tt}<div style="height:20px"></div>`:'';})()}
       <div class="sec-head" style="--sh-c:${color};margin-top:0">Postava (${roster.length})</div>
@@ -4918,7 +4926,7 @@ function showTeamProfile(teamName){
 function closeTeamProfile(){
   skrijOverlay('team-overlay');
   document.body.style.overflow='';
-  _routeWrite([currentLeague,_routeTab()]);
+  _routeWrite(Tehnicne.returnPath(_routeTab()));
 }
 
 // ═══ HERO PARTICLES (subtle floating dots) ═══
@@ -6026,7 +6034,7 @@ function showPlayer(idx){
     <button class="pp-close" aria-label="Zapri profil" onclick="closePlayer()">✕</button>
     <div class="sk-player-top">
       ${SKL.player(p,true)}
-      <div class="ct-actions">${Court.playerStar(p)}${Portal.share("igralec",p[F.pid])}<button class="ct-btn" onclick="Studio.open('player',${+p[F.pid]})">Ustvari zgodbo ↗</button></div>
+      <div class="ct-actions">${Court.playerStar(p)}${Portal.share("igralec",p[F.pid])}${Tehnicne.button('igralec',p[F.pid])}<button class="ct-btn" onclick="Studio.open('player',${+p[F.pid]})">Ustvari zgodbo ↗</button></div>
       <div id="sk-player-form">${SKL.playerForm(p[F.pid])}</div>
       ${Court.profile(p)}
       <div class="pp-hero-stats">
@@ -6542,7 +6550,7 @@ function closePlayer(){
     document.body.style.overflow='hidden';
     _routeWrite([currentLeague,'tekma',liveMatchId]);
   } else {
-    _routeWrite([currentLeague,_routeTab()]);
+    _routeWrite(Tehnicne.returnPath(_routeTab()));
   }
 }
 
@@ -11205,7 +11213,7 @@ function renderSodniki(){
       </table>
     </div>`;
 
-  wrap.innerHTML=summaryHtml
+  wrap.innerHTML=`<div class="ct-actions">${Tehnicne.button()}</div>`+summaryHtml
     +`<div style="font-family:var(--fh);font-size:.75rem;letter-spacing:.08em;color:var(--mut);margin-bottom:10px">SODNIKI — klikni za cross analizo · klikni naslov stolpca za sortiranje</div>
     <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border);margin-bottom:24px">
       <table class="standings-table">
@@ -11237,7 +11245,8 @@ function renderSodniki(){
 
 function renderRefTeamCross(refName, refTeamStats, teamStats){
   const wrap = document.getElementById('ref-team-cross');
-  if(!wrap||!refName) return;
+  if(!wrap)return;
+  if(!refName){wrap.innerHTML='';return;}
 
   if(!window.crossSort)window.crossSort={col:'games',asc:false};
   window.sortCross=(col)=>{
@@ -11354,6 +11363,7 @@ function renderRefTeamCross(refName, refTeamStats, teamStats){
 
   wrap.innerHTML=`<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
     <div style="font-size:.75rem;color:var(--mut);margin-bottom:10px">
+      <div class="ct-actions">${Tehnicne.button('sodnik',refName,'Tehnične na tekmah sodnika')}</div>
       <b>${refName}</b> · ${nTekem(refSt?.games||0)} · ${refAvgPF.toFixed(1)} PF/tm · dom. ${refHomePct}%
       <span style="font-size:.6875rem;margin-left:8px">· klikni stolpec za sortiranje · klikni ekipo za tekme</span>
     </div>

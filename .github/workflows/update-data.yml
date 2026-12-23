@@ -170,6 +170,10 @@ jobs:
           pip install --quiet pillow
           python scripts/strani.py
 
+      - name: Tehnične napake in sodniške zasedbe
+        if: github.event.inputs.mode != 'archive'
+        run: python scripts/tehnicne.py
+
       - name: Commit in push
         run: |
           git config --global user.name "GitHub Actions Bot"
