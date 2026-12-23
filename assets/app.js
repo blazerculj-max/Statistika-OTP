@@ -1150,6 +1150,7 @@ function showTabDirect(t) {
   if (btn) btn.classList.add('active');
   moveNavIndicatorSoon();
   SKL.nav(t);
+  Tehnicne.context(t);
   if (t === 'ekipe') renderTeam();
   if (t === 'pregled') {renderPregled();Court.league();}
 }
@@ -1936,6 +1937,7 @@ async function _routeApply(r){
     // že naloženi strani (gumb nazaj, prilepljena povezava) strani ne naloži
     // znova, zato routeBoot() takrat sploh ne teče.
     const wantSeason = r.season || SEASON_ID;
+    const keep=Tehnicne.keepForDetail(r.kind)&&(wantSeason!==_currentSeason||r.liga!==currentLeague);
     if(wantSeason !== _currentSeason && typeof switchSeason==='function'){
       await switchSeason(wantSeason);
       const sel=document.getElementById('season-select');
@@ -1953,16 +1955,12 @@ async function _routeApply(r){
       if(naVstopu && r.liga !== '3x3' && typeof selectLeague==='function'){
         selectLeague(r.liga);              // nalozi ligo in skrije vstopni zaslon
       } else if(r.liga !== currentLeague){
-        const keep=Tehnicne.keepForDetail(r.kind);
         await switchLeague(r.liga);
-        if(keep){
-          showTabDirect('tehnicne');
-          Tehnicne.resume();
-        }
       }
       if(hero) hero.style.display='none';  // 3x3 nima selectLeague()
     }
     if(r.liga === '3x3') return;
+    if(keep)Tehnicne.resume();
     await _routeWaitData();
     if(r.kind === 'igralec'){
       const pid = parseInt(r.arg,10);
@@ -2154,6 +2152,7 @@ function _showTab(t){
   if(t==='rekordi')renderRekordi();
   if(t==='mladi')renderMladi();
   SKL.nav(t);
+  Tehnicne.context(t);
   if(t==='live')renderLiveTab();
   if(t==='obiski'){
     const iframe=document.getElementById('obiski-iframe');

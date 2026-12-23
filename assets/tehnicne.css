@@ -73,3 +73,46 @@
  .tf-fields{flex-wrap:wrap}.tf-fields input,.tf-fields select{width:100%!important;max-width:100%;flex:auto}
  #tab-tehnicne .stran-h h1{font-size:24px}.tf-line{gap:4px}
 }
+
+/* Primerjava sezon */
+.tf-toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tf-toggles button.ct-btn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.tf-toggles button[aria-pressed=true]:before{content:'✓ ';font-weight:750}
+#tf-legend{font-size:12px;color:var(--mut);margin:7px 0 12px}
+.tf-years{font-variant-numeric:tabular-nums}
+.tf-year-line{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--years),minmax(75px,16%)) minmax(72px,13%);align-items:center;text-align:right;gap:10px;padding:13px 10px;font-weight:650}
+.tf-year-head,.tf-year-footer{padding-block:15px}
+.tf-year-head{font-size:13px;color:var(--sub)}
+.tf-year-line>:first-child{text-align:left}
+.tf-year-item,.tf-year-footer,.tf-year-games{border-top:1px solid var(--border)}
+.tf-year-item summary{list-style:none;cursor:pointer}
+.tf-year-item summary::-webkit-details-marker{display:none}
+.tf-year-item summary:hover,.tf-year-item[open] summary{background:var(--card2);border-radius:8px}
+.tf-year-club{position:relative;padding-left:22px}
+.tf-year-item summary .tf-year-club:before{content:'›';position:absolute;left:2px;top:50%;font:600 22px/1 var(--fh);transform:translateY(-52%);color:var(--mut)}
+.tf-year-item[open] .tf-year-club:before{transform:translateY(-52%) rotate(90deg);color:var(--acc)}
+.tf-year-line b{color:var(--acc);font:700 23px/1 var(--fd)}
+#tf-root .tf-year-line small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.tf-year-games{margin-left:26px;padding-right:10px}
+.tf-year-games .tf-event{padding-block:14px}
+.tf-year-footer{font-weight:750}
+.pl-dense .tf-year-line{padding-block:8px}
+@media(max-width:700px){
+ .tf-line{flex-wrap:wrap;gap:9px}
+ .tf-toggles{gap:6px}
+ .tf-toggles button.ct-btn{min-height:40px;padding-inline:11px}
+ .tf-total{margin-top:8px}
+ .tf-year-line{grid-template-columns:minmax(0,1fr) repeat(var(--years),55px) 45px;gap:5px;font-size:13px;padding:12px 0}
+ .tf-year-head{font-size:11px}
+ .tf-year-club{padding-left:16px}
+ .tf-year-item summary .tf-year-club:before{left:0}
+ .tf-year-line b{font-size:21px}
+ .tf-year-games{margin:0;padding:0 4px}
+ #tf-root .tf-year-line small{font-size:11px}
+}
+@media(max-width:370px){
+ .tf-year-line{grid-template-columns:minmax(0,1fr) repeat(var(--years),46px) 41px;gap:4px}
+ .tf-year-head{font-size:10px}
+ .tf-year-club{font-size:12px}
+ #tf-list:has(.tf-years){padding-inline:9px}
+}
