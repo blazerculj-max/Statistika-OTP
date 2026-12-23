@@ -14,7 +14,7 @@ const SKL = (() => {
   const club=t=>`<span class="sk-long">${esc(t)}</span><span class="sk-short">${esc(short[t]||t)}</span>`;
   const form=t=>`<span class="sk-form">${t.form.slice(-5).map(w=>`<span class="form-dot ${w?'w':'l'}">${w?'Z':'P'}</span>`).join('')}</span>`;
   const day=m=>new Date(m.dateTime).toLocaleDateString('sl-SI',{weekday:'long',day:'numeric',month:'long'});
-  let chosen=null,group=0,leadersIndex=0;
+  let chosen=null,group=0,leadersIndex=0,homeSet=[];
   function reset(){
     chosen=null;group=0;leadersIndex=0;
     setLigaPhase('all',false);
@@ -74,6 +74,7 @@ const SKL = (() => {
     if(home){
       chosen=key(rounds(available())[idx][0]);
       el('sk-round').innerHTML=roundPanel();
+      Court.round(homeSet);
     }else{matchPage=idx;renderMatches()}
   }
   function groupRows(matches,detail){
@@ -90,15 +91,16 @@ const SKL = (() => {
       last=k;
       const sub=[m.competitions?.[0]?.competitionPhaseGroupName,detail&&m.sportHallName,detail&&over&&m.attendance>0&&m.attendance+' gledalcev',now&&ls.quarter&&ls.quarter+'. četrtina',now&&ls.time].filter(Boolean).join(' · ');
       const points=over||now?`<b class="${over&&a<b?'sk-lost':''}">${esc(a??'–')}</b><i>:</i><b class="${over&&b<a?'sk-lost':''}">${esc(b??'–')}</b>`:esc(uraTekme(m.dateTime)||'–');
-      return hd+`<button class="sk-game" onclick="SKL.match(${Number(m.id)})"><span class="sk-line">${team(m.firstTeamName,over&&a<b)}<span class="sk-score ${now?'sk-now':''}">${points}</span>${team(m.secondTeamName,over&&b<a)}</span>${sub?`<span class="sk-venue">${esc(sub)}</span>`:''}</button>`;
+      return hd+`<button class="sk-game" data-score-id="${+m.id}" onclick="SKL.match(${Number(m.id)})"><span class="sk-line">${team(m.firstTeamName,over&&a<b)}<span class="sk-score ${now?'sk-now':''}">${points}</span>${team(m.secondTeamName,over&&b<a)}</span>${sub?`<span class="sk-venue">${esc(sub)}</span>`:''}</button>`;
     }).join('');
   }
   function roundPanel(){
     const list=available(),groups=rounds(list);
+    if(!groups.length)homeSet=[];
     if(!groups.length)return '<div class="empty">Razpored še ni na voljo.</div>';
     const active=chosen||current(list);
     const idx=Math.max(0,groups.findIndex(g=>key(g[0])===active));
-    const set=groups[idx];
+    const set=groups[idx];homeSet=set;
     return `<div class="sk-head"><h2>${set.some(m=>live(m)||complete(m))?'Rezultati':'Spored'}</h2>${controls(groups,idx,true)}</div>${groupRows(set,false)}<div class="sk-end"><button class="sk-link" onclick="SKL.schedule()">Vse tekme →</button></div>`;
   }
   function schedule(){
@@ -165,6 +167,7 @@ const SKL = (() => {
   function dashboard(mvp,next){
     return `<div class="sk-grid"><div class="sk-stack"><div class="sk-card" id="sk-round">${roundPanel()}</div>${upcoming(next)}</div>
     <div class="sk-stack">${mvp?player(mvp.p):''}<div class="sk-card" id="sk-ranks">${ranking()}</div></div></div>
+    <div id="ct-home"></div><section id="ct-stories">${Court.stories(homeSet)}</section>
     <div class="sk-extra"><button onclick="openRoundCard('rd')">Peterka kola →</button>${mvp?`<button onclick="open2KCard(${P.findIndex(p=>p[F.pid]===mvp.p[F.pid])})">2K kartica →</button>`:''}
     <button onclick="showTab('napovedi')">Napovedi →</button><button onclick="showTab('live')">V živo →</button></div>`;
   }

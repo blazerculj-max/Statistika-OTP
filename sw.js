@@ -75,3 +75,18 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
+
+// Obvestilo pripada odprti spletki. Po dotiku odpri natanko njeno tekmo.
+self.addEventListener('notificationclick',event=>{
+  const hash=event.notification.data?.hash;
+  if(!/^#\/liga[123]\/tekma\/\d+$/.test(hash))return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const target=new URL(hash,self.registration.scope);
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const client=windows.find(c=>c.url.startsWith(self.registration.scope));
+    if(!client)return self.clients.openWindow(target.href);
+    await client.focus();
+    client.postMessage({type:'SKL_MATCH',hash});
+  })());
+});

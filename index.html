@@ -2412,6 +2412,7 @@ select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
 @media(min-width:641px){.filtri-vec>summary{display:none}}
 </style>
 <link rel="stylesheet" href="assets/skl.css">
+<link rel="stylesheet" href="assets/highlights.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2596,6 +2597,7 @@ select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
         <option value="liga1">Liga OTP banka</option><option value="liga2">2. SKL</option><option value="liga3">3. SKL</option>
       </select>
     </label>
+    <button id="ct-my" class="ct-btn" aria-label="Moji klubi in igralci" onclick="Court.mine()">☆</button>
     <select id="season-select" class="hdr-select" aria-label="Sezona" onchange="switchSeason(parseInt(this.value))" style="display:none"></select>
   </div>
   <div id="tab-ekipe" class="tab active">
@@ -2813,6 +2815,8 @@ select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
   <div id="tab-social" class="tab">
     <div class="sec-head" style="--sh-c:var(--acc)">Social — deljive kartice</div>
     <div style="font-size:.82rem;color:var(--mut);font-family:var(--fm);margin-bottom:20px">Generiraj profesionalne kartice za Instagram in X — po krogih rednega dela ali končnice.</div>
+    <div class="ct-panel ct-social"><h2>Nova zgodba</h2><p class="ct-meta">Izberi tekmo ali igralca za sliko ali kratek video.</p>
+    <div class="ct-actions"><button class="ct-btn" onclick="Studio.pick('score')">Rezultat in igralec tekme</button><button class="ct-btn" onclick="Studio.pick('player')">Igralec in rekordi</button><button class="ct-btn" onclick="Studio.pick('five')">Peterka kroga</button></div></div>
     <div class="social-grid">
       <div class="social-card" onclick="openRoundCard('rd')">
         <div class="social-card-icon" style="background:linear-gradient(135deg,#f97316,#ea580c)">🏀</div>
@@ -2959,7 +2963,12 @@ select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
   </div>
 </div>
 
+<dialog id="ct-pop" aria-labelledby="ct-pop-title" onclose="Court.closed()" onclick="if(event.target===this)Court.close()">
+  <div class="ct-shell"><div class="ct-row ct-pop-head"><h2 id="ct-pop-title"></h2><button class="ct-btn" aria-label="Zapri" onclick="Court.close()">✕</button></div><div id="ct-pop-body"></div></div>
+</dialog>
 <script src="assets/skl.js"></script>
+<script src="assets/highlights.js"></script>
+<script src="assets/studio.js"></script>
 <script>
 // ═══════════════════════════════════════════════════
 // CONFIG
@@ -4114,7 +4123,7 @@ function showTabDirect(t) {
   moveNavIndicatorSoon();
   SKL.nav(t);
   if (t === 'ekipe') renderTeam();
-  if (t === 'pregled') renderPregled();
+  if (t === 'pregled') {renderPregled();Court.league();}
 }
 
 // ── BACKGROUND PRELOAD — tiho naloži ostali dve ligi v cache za hipno preklapljanje ──
@@ -4433,11 +4442,14 @@ function subscribeToLiveMatches() {
   if (!ws || ws.readyState !== WebSocket.OPEN) return;
   // Find today's matches that might be live
   const now = new Date();
-  const todayMatches = allMatches.filter(m => {
+  const todayMatches = [...allMatches,...Court.watchedGames()].filter(m => {
     const d = new Date(m.dateTime);
     return Math.abs(d - now) < 4 * 3600 * 1000; // within 4h
   });
+  ws.sklIds ||= new Set();
   todayMatches.forEach(m => {
+    if(ws.sklIds.has(m.id))return;
+    ws.sklIds.add(m.id);
     ws.send(JSON.stringify({
       command: 'subscribe',
       identifier: JSON.stringify({ channel: 'ScoreChannel', matchId: m.id })
@@ -4452,6 +4464,7 @@ function subscribeToLiveMatches() {
 // ═══════════════════════════════════════════════════
 function initUI() {
   SKL.badge();
+  Court.init();
   // Filter metov je na računalniku vedno odprt (naslov je skrit), na telefonu zaprt.
   if(matchMedia('(min-width:641px)').matches)document.getElementById('filtri-meti')?.setAttribute('open','');
   buildTeamLogoMap();
@@ -5486,7 +5499,7 @@ function renderTeam(){
   document.getElementById('team-hdr-wrap').innerHTML=`
   <div class="team-hdr" style="--tc:${color}">
     <div class="team-hdr-logo">${teamLogoHtml(team,48)}</div>
-    <div><div class="tname team-clickable" onclick="showTeamProfile('${team.replace(/'/g,"\\'")}')" style="cursor:pointer">${team}</div><div class="tmeta">${nIgralcev(allTm.length)} · ${nTekem(tmGames)}</div></div>
+    <div><div class="tname team-clickable" onclick="showTeamProfile('${team.replace(/'/g,"\\'")}')" style="cursor:pointer">${team}</div><div class="tmeta">${nIgralcev(allTm.length)} · ${nTekem(tmGames)}</div>${Court.teamStar(team)}</div>
     <div class="tstats">
       <div class="ts"><div class="tsv" style="color:${color}">${tmPts}</div><div class="tsl">Skupaj TOČ</div></div>
       <div class="ts"><div class="tsv" style="color:${color}">${fmt(tmPts/tmGames)}</div><div class="tsl">TOČ/TM</div></div>
@@ -5772,6 +5785,8 @@ function renderPbpFeed(events, t1, t2, c1, c2, liveScore) {
 }
 
 async function openMatch(matchId){
+  matchId=Number(matchId);
+  Court.stop();
   _routeWrite([currentLeague,'tekma',matchId]);
   const matchData=matchStatsCache[matchId];
   const matchInfo=allMatches.find(m=>m.id===matchId);
@@ -5790,7 +5805,7 @@ async function openMatch(matchId){
   const s1=ls.score1??matchInfo.firstTeamScore??0;
   const s2=ls.score2??matchInfo.secondTeamScore??0;
   const isLive=matchInfo.status==='LIVE'||ls.isLive;
-  const date=new Date(matchInfo.dateTime).toLocaleDateString('sl',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const date=datumTekme(matchInfo.dateTime,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
   let momentumSVG='',boxScore='',pbpHtml='';
   if(matchData&&matchData.scoreChanges&&matchData.scoreChanges.length>0){
@@ -5861,8 +5876,9 @@ async function openMatch(matchId){
       })()}
     </div>
     <div class="mo-body">
+      ${Court.tools(matchInfo)}
       <div class="mo-section" id="mo-facts"></div>
-      ${momentumSVG?`<div class="mo-section"><div class="mo-section-title">POTEK TEKME</div><div class="momentum-wrap">${momentumSVG}</div></div>`:''}
+      ${Court.replay(matchInfo)|| (momentumSVG?`<div class="mo-section"><div class="mo-section-title">POTEK TEKME</div><div class="momentum-wrap">${momentumSVG}</div></div>`:'')}
       ${(()=>{
         // Prej sta bila med zivo tekmo OBA gumba (BOXSCORE in LIVE BOX)
         // oznacena kot 'active' in obe plosci sta imeli display:block —
@@ -5878,7 +5894,7 @@ async function openMatch(matchId){
         if(_box)  out+=g('box','','Boxscore');
         // Play-by-play je doslej imel gumb samo med zivo tekmo, ceprav je
         // plosca nastala tudi pri koncanih — bil je nedosegljiv.
-        if(hasFiba) out+=g('pbp','','Play-by-play');
+        if(hasFiba&&!_pre) out+=g('pbp','','Play-by-play');
         if(hasFiba&&matchInfo.status==='FINISHED') out+=g('meti','','Karta metov');
         if(hasFiba&&isLive) out+=g('livebox','','FIBA Live');
         return out+'</div>';
@@ -5908,6 +5924,7 @@ async function openMatch(matchId){
   // brez ponovne vstopne animacije, sicer bi modal poskocil.
   if(window._moTiho){ window._moTiho=false; const pn=overlay.firstElementChild; if(pn) pn.style.animation='none'; }
 
+  if(!window._moLiveRerendered)overlay.firstElementChild.scrollTop=0;
   renderMatchFacts(matchId, c1, c2);
 
   // Tekma je koncana, uradnega zapisnika pa se ni v nasih podatkih. FIBA ima
@@ -5923,8 +5940,9 @@ async function openMatch(matchId){
   if(isLive && !boxScore) startLiveBoxScore(matchId, c1, c2);
 
   // Fetch PBP if no box score
-  if(!boxScore && hasFiba) {
+  if(!boxScore && hasFiba && (isLive||matchInfo.status==='FINISHED')) {
     const events = await fetchLivePbp(matchInfo);
+    if(liveMatchId!==matchId)return;
     livePbpCache[matchId] = events;
     const pbpSection = document.getElementById('pbp-section');
     if(pbpSection) {
@@ -5976,7 +5994,7 @@ async function openMatch(matchId){
   }
 }
 
-function closeMatch(){skrijOverlay('match-overlay');document.body.style.overflow='';_routeWrite([currentLeague,_routeTab()]);liveMatchId=null;if(pbpRefreshTimer){clearInterval(pbpRefreshTimer);pbpRefreshTimer=null;}if(liveBoxTimer){clearInterval(liveBoxTimer);liveBoxTimer=null;}window._moLiveRerendered=false;}
+function closeMatch(){Court.stop();skrijOverlay('match-overlay');document.body.style.overflow='';_routeWrite([currentLeague,_routeTab()]);liveMatchId=null;if(pbpRefreshTimer){clearInterval(pbpRefreshTimer);pbpRefreshTimer=null;}if(liveBoxTimer){clearInterval(liveBoxTimer);liveBoxTimer=null;}window._moLiveRerendered=false;}
 
 function drawMomentum(changes,c1,c2,t1,t2){
   const w=matchMedia("(max-width:640px)").matches?340:600,h=154,pad=23;
@@ -7846,6 +7864,7 @@ function showTeamProfile(teamName){
       </div>
     </div>
     <div class="tp-body">
+      <div class="ct-actions">${Court.teamStar(teamName)}</div>
       ${form?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="font-size:.7rem;color:var(--mut);font-family:var(--fm);letter-spacing:.08em">FORMA</span><div style="display:flex;gap:4px">${form}</div></div>`:''}
       ${(()=>{const tt=drawTeamTrend(teamName,color);return tt?`<div class="sec-head" style="--sh-c:${color};margin-top:0">Forma skozi sezono</div>${tt}<div style="height:20px"></div>`:'';})()}
       <div class="sec-head" style="--sh-c:${color};margin-top:0">Postava (${roster.length})</div>
@@ -8161,6 +8180,7 @@ function cmdkPick(i){
 }
 // Global keyboard shortcut
 document.addEventListener('keydown',e=>{
+  if(document.getElementById('ct-pop')?.open)return;
   if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openCmdK();}
 });
 
@@ -8189,7 +8209,7 @@ function _topOpenModal(){
   return null;
 }
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
+  if(e.key!=='Escape'||document.getElementById('ct-pop')?.open)return;
   const m=_topOpenModal();
   if(m&&typeof window[m.close]==='function'){e.preventDefault();window[m.close]();}
 });
@@ -8968,7 +8988,9 @@ function showPlayer(idx){
     <button class="pp-close" aria-label="Zapri profil" onclick="closePlayer()">✕</button>
     <div class="sk-player-top">
       ${SKL.player(p,true)}
+      <div class="ct-actions">${Court.playerStar(p)}<button class="ct-btn" onclick="Studio.open('player',${+p[F.pid]})">Ustvari zgodbo ↗</button></div>
       <div id="sk-player-form">${SKL.playerForm(p[F.pid])}</div>
+      ${Court.profile(p)}
       <div class="pp-hero-stats">
         ${(()=>{const be=computeBElo().ratings[p[F.pid]];if(!be)return '';const tier=be>=1700?'ELITA':be>=1620?'ODLIČEN':be>=1550?'DOBER':be>=1490?'POVPREČEN':'POD POVP.';return `<div class="pp-hs"><div class="pp-hs-v" data-count="${be}">0</div><div class="pp-hs-l">bElo · ${tier.toLowerCase()}</div></div>`;})()}
         ${leagueHasFullStats()?`        <div class="pp-hs"><div class="pp-hs-v" data-count="${tsVal!=null?tsVal.toFixed(0):0}" data-suf="%">0</div><div class="pp-hs-l">TS%</div></div>
@@ -9055,60 +9077,9 @@ function showPlayer(idx){
     const ov=document.getElementById('player-overlay');
     activateCounters(ov);
   });
-  // Medsezonska primerjava (če obstajajo arhivske sezone)
-  renderPlayerSeasonCompare(p[F.name]);
-}
-
-// Prikaže razvoj igralca skozi sezone (povprečja na tekmo)
-async function renderPlayerSeasonCompare(playerName){
-  const box=document.getElementById('player-season-compare');
-  if(!box)return;
-  const seasons=await loadSeasonsManifest();
-  let ids=Object.keys(seasons).map(Number).filter(id=>id!==_currentSeason);
-  // Dodaj aktualno sezono za primerjavo, če gledamo arhiv
-  if(_currentSeason!==SEASON_ID && !ids.includes(SEASON_ID))ids.push(SEASON_ID);
-  if(!ids.length)return; // ni drugih sezon
-  ids.sort((a,b)=>a-b);
-
-  // Trenutna sezona (iz živih podatkov)
-  const curP=P.find(x=>x[F.name]===playerName);
-  const rows=[];
-  if(curP&&curP[F.T]){
-    rows.push({season:_currentSeason,label:SEASON_NAMES[_currentSeason]||('S'+_currentSeason),
-      games:curP[F.T],pts:curP[F.toc]/curP[F.T],reb:(curP[F.nap]+curP[F.obr])/curP[F.T],
-      ast:curP[F.pod]/curP[F.T],efe:curP[F.efe]/curP[F.T],current:true});
-  }
-  // Arhivske sezone
-  for(const sid of ids){
-    const sd=await loadSeasonData(currentLeague,sid);
-    const agg=aggregatePlayerInSeason(sd,playerName);
-    if(agg)rows.push({season:sid,label:SEASON_NAMES[sid]||('S'+sid),games:agg.games,pts:agg.pts,reb:agg.reb,ast:agg.ast,efe:agg.efe});
-  }
-  if(rows.length<2)return; // primerjava smiselna le z 2+ sezonami
-  rows.sort((a,b)=>a.season-b.season);
-
-  const acc=getLg().color||'#f97316';
-  const maxEfe=Math.max(...rows.map(r=>r.efe),1);
-  let html=`<div class="pp-subtitle" style="margin-top:18px">SKOZI SEZONE</div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">`;
-  rows.forEach(r=>{
-    const w=Math.round(r.efe/maxEfe*100);
-    html+=`<div style="background:var(--card2);border-radius:10px;padding:10px 12px;${r.current?`border:1px solid ${acc}66`:'border:1px solid var(--border)'}">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span style="font-weight:700;font-size:.82rem">${r.label}${r.current?' <span style="color:'+acc+';font-size:.6875rem">aktualna</span>':''}</span>
-        <span style="font-size:.6875rem;color:var(--mut)">${nTekem(r.games)}</span>
-      </div>
-      <div style="display:flex;gap:14px;font-family:var(--fm);font-size:.74rem;color:var(--sub)">
-        <span><b style="color:#f97316">${r.pts.toFixed(1)}</b> tč</span>
-        <span><b style="color:#22c55e">${r.reb.toFixed(1)}</b> sk</span>
-        <span><b style="color:#a855f7">${r.ast.toFixed(1)}</b> as</span>
-        <span><b style="color:#10b981">${r.efe.toFixed(1)}</b> efe</span>
-      </div>
-      <div style="height:4px;background:var(--border);border-radius:2px;margin-top:7px;overflow:hidden"><div style="width:${w}%;height:100%;background:${acc}"></div></div>
-    </div>`;
-  });
-  html+='</div>';
-  box.innerHTML=html;
+  overlay.firstElementChild.scrollTop=0;
+  Court.years(p);
+  requestAnimationFrame(Court.portrait);
 }
 
 async function loadPlayerCareer() {
@@ -9837,9 +9808,12 @@ function refreshLive() {
 function handleLiveScore(msg) {
   if (!msg?.matchId) return;
 
+  msg.matchId=Number(msg.matchId);
+  Court.notify(msg);
   const eventMatch=allMatches.find(m=>m.id===msg.matchId);
-  if(!eventMatch)return;
+  if(!eventMatch){if(Court.watchedGames().some(m=>m.id===msg.matchId))Court.refresh();return;}
   const previousStatus=eventMatch.status;
+  const before=[liveScores[msg.matchId]?.score1??eventMatch.firstTeamScore,liveScores[msg.matchId]?.score2??eventMatch.secondTeamScore];
   // Update live scores state
   if(!liveScores[msg.matchId]) liveScores[msg.matchId] = {ticker:[], isLive:true};
   const ls = liveScores[msg.matchId];
@@ -9855,6 +9829,8 @@ function handleLiveScore(msg) {
     eventMatch.secondTeamScore=ls.score2??eventMatch.secondTeamScore;
   } else if(msg.started) {
     eventMatch.status='LIVE';
+    eventMatch.firstTeamScore=ls.score1??eventMatch.firstTeamScore;
+    eventMatch.secondTeamScore=ls.score2??eventMatch.secondTeamScore;
   }
 
   // Add ticker event
@@ -9865,6 +9841,7 @@ function handleLiveScore(msg) {
 
   SKL.liveUpdate(previousStatus!==eventMatch.status);
   if(document.body.dataset.view==='live')renderLiveTab();
+  Court.score(msg,before);
 
   // Update score in live tab if visible
   // Kartica ima rezultat v dveh vrsticah (lscore-ID-1 / -2)
@@ -9894,7 +9871,12 @@ function handleLiveScore(msg) {
     // Kdor odpre tekmo PRED zacetkom, dobi okno brez zivega boxscorea — takrat
     // isLive se ni veljal in zavihek sploh ni bil izrisan. Ob prvem zivem
     // rezultatu okno enkrat osvezimo, da zavihek nastane.
-    if (!liveBoxTimer && !window._moLiveRerendered) {
+    if (msg.ended && previousStatus!=='FINISHED') {
+      if(liveBoxTimer){clearInterval(liveBoxTimer);liveBoxTimer=null;}
+      if(pbpRefreshTimer){clearInterval(pbpRefreshTimer);pbpRefreshTimer=null;}
+      window._moTiho=true;
+      openMatch(msg.matchId);
+    } else if (msg.started && !msg.ended && !liveBoxTimer && !window._moLiveRerendered) {
       window._moLiveRerendered = true;
       // Okno je ze odprto — osvezimo vsebino, ne odigramo znova vstopa.
       window._moTiho = true;
@@ -10076,13 +10058,13 @@ function renderPlayerCompare() {
         <div style="flex:1;display:flex;justify-content:flex-end;align-items:center;gap:6px">
           <span style="font-size:.78rem;font-weight:${winner==='left'?700:500};color:${winner==='left'?clr1:'var(--sub)'}">${a1.toFixed(1)}</span>
           <div style="flex:1;height:10px;border-radius:4px 0 0 4px;overflow:hidden;background:rgba(255,255,255,.06);position:relative">
-            <div style="position:absolute;right:0;top:0;height:100%;width:${p1pct}%;background:${clr1};opacity:${winner==='left'?1:.5};border-radius:4px 0 0 4px"></div>
+            <div class="ct-compare" style="transform-origin:right;position:absolute;right:0;top:0;height:100%;width:${p1pct}%;background:${clr1};opacity:${winner==='left'?1:.5};border-radius:4px 0 0 4px"></div>
           </div>
         </div>
         <div style="width:4px;height:20px;background:var(--border);flex-shrink:0;border-radius:2px"></div>
         <div style="flex:1;display:flex;align-items:center;gap:6px">
           <div style="flex:1;height:10px;border-radius:0 4px 4px 0;overflow:hidden;background:rgba(255,255,255,.06);position:relative">
-            <div style="position:absolute;left:0;top:0;height:100%;width:${p2pct}%;background:${clr2};opacity:${winner==='right'?1:.5};border-radius:0 4px 4px 0"></div>
+            <div class="ct-compare" style="transform-origin:left;position:absolute;left:0;top:0;height:100%;width:${p2pct}%;background:${clr2};opacity:${winner==='right'?1:.5};border-radius:0 4px 4px 0"></div>
           </div>
           <span style="font-size:.78rem;font-weight:${winner==='right'?700:500};color:${winner==='right'?clr2:'var(--sub)'}">${a2.toFixed(1)}</span>
         </div>
@@ -10889,9 +10871,10 @@ function _kmSvg(meti,pogled,liga){
     }).join('');
   }else{
     // zgrešeni spodaj, zadeti nad njimi
+    const order=new Map(meti.map((m,i)=>[m,Math.round(600*i/meti.length)]));
     vsebina=[...meti].sort((a,b)=>a.z-b.z).map(m=>m.L>KM_VISINA?'':m.z
-      ?`<circle cx="${m.W.toFixed(2)}" cy="${m.L.toFixed(2)}" r=".17" class="km-z"/>`
-      :`<circle cx="${m.W.toFixed(2)}" cy="${m.L.toFixed(2)}" r=".14" class="km-g"/>`).join('');
+      ?`<circle cx="${m.W.toFixed(2)}" cy="${m.L.toFixed(2)}" r=".17" class="km-z" style="animation-delay:${order.get(m)}ms"/>`
+      :`<circle cx="${m.W.toFixed(2)}" cy="${m.L.toFixed(2)}" r=".14" class="km-g" style="animation-delay:${order.get(m)}ms"/>`).join('');
   }
   return `<svg class="km-svg" viewBox="0 0 15 ${KM_VISINA}" role="img" aria-label="Karta metov">${_kmIgrisce()}${vsebina}</svg>`;
 }
@@ -11619,6 +11602,7 @@ function renderPregled(){
   }
 
   wrap.innerHTML=html;
+  Court.refresh();
   // Pregled stevcev doslej ni sprozil, zato so se najbolj vidne stevilke na
   // strani — kartica MVP in statisticni poudarki — izrisale takoj in mirno.
   requestAnimationFrame(()=>{
@@ -12528,81 +12512,7 @@ function renderNapovedi(){
   wrap.innerHTML=html;
 }
 
-function renderMatchPreview(matchInfo,c1,c2){
-  const t1=matchInfo.firstTeamName,t2=matchInfo.secondTeamName;
-  const n1=normalizeTeamName(t1),n2=normalizeTeamName(t2);
-  const {ratings}=computeElo();
-  const r1=ratings[n1]||ratings[t1]||1500,r2=ratings[n2]||ratings[t2]||1500;
-  const p1=Math.round(eloWinProb(r1,r2)*100),p2=100-p1;
-  const h2hMs=allMatches.filter(m=>m.status==='FINISHED'&&(
-    (normalizeTeamName(m.firstTeamName)===n1&&normalizeTeamName(m.secondTeamName)===n2)||
-    (normalizeTeamName(m.firstTeamName)===n2&&normalizeTeamName(m.secondTeamName)===n1)
-  )).sort((a,b)=>new Date(b.dateTime)-new Date(a.dateTime)).slice(0,5);
-  let h2hW1=0,h2hW2=0;
-  h2hMs.forEach(m=>{
-    const isHome=normalizeTeamName(m.firstTeamName)===n1;
-    if(isHome?m.firstTeamScore>m.secondTeamScore:m.secondTeamScore>m.firstTeamScore)h2hW1++;else h2hW2++;
-  });
-  const h2hRows=h2hMs.map(m=>{
-    const isHome=normalizeTeamName(m.firstTeamName)===n1;
-    const ms=isHome?m.firstTeamScore:m.secondTeamScore,os=isHome?m.secondTeamScore:m.firstTeamScore;
-    const won=ms>os;
-    const date=new Date(m.dateTime).toLocaleDateString('sl',{day:'numeric',month:'short',year:'2-digit'});
-    return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem">
-      <span style="color:var(--mut);min-width:70px">${date}</span>
-      <span style="color:${won?c1:c2};font-weight:700">${won?'Z':'P'}</span>
-      <span style="font-family:var(--fh)"><span style="color:${won?c1:'var(--mut)'}">${ms}</span><span style="color:var(--mut)"> : </span><span style="color:${!won?c2:'var(--mut)'}">${os}</span></span>
-      <span style="color:var(--mut);font-size:.6875rem;margin-left:auto">${m.competitions?.[0]?.competitionPhaseName||''}</span>
-    </div>`;
-  }).join('');
-  const teamForm=tn=>{
-    const norm=normalizeTeamName(tn);
-    return allMatches.filter(m=>m.status==='FINISHED'&&(normalizeTeamName(m.firstTeamName)===norm||normalizeTeamName(m.secondTeamName)===norm))
-      .sort((a,b)=>new Date(b.dateTime)-new Date(a.dateTime)).slice(0,5).map(m=>{
-        const isHome=normalizeTeamName(m.firstTeamName)===norm;
-        const won=isHome?m.firstTeamScore>m.secondTeamScore:m.secondTeamScore>m.firstTeamScore;
-        const ms=isHome?m.firstTeamScore:m.secondTeamScore,os=isHome?m.secondTeamScore:m.firstTeamScore;
-        return `<span class="form-dot ${won?'w':'l'}" title="${won?'Z':'P'} ${ms}:${os}">${won?'Z':'P'}</span>`;
-      }).reverse().join('');
-  };
-  const tStats=tn=>{
-    const norm=normalizeTeamName(tn);
-    const ms=allMatches.filter(m=>m.status==='FINISHED'&&m.competitions?.[0]?.competitionPhaseName==='Redni del'&&(normalizeTeamName(m.firstTeamName)===norm||normalizeTeamName(m.secondTeamName)===norm));
-    if(!ms.length)return null;
-    const pf=ms.reduce((s,m)=>{const h=normalizeTeamName(m.firstTeamName)===norm;return s+(h?m.firstTeamScore:m.secondTeamScore);},0);
-    const pa=ms.reduce((s,m)=>{const h=normalizeTeamName(m.firstTeamName)===norm;return s+(h?m.secondTeamScore:m.firstTeamScore);},0);
-    return{avg:(pf/ms.length).toFixed(1),def:(pa/ms.length).toFixed(1)};
-  };
-  const st1=tStats(t1),st2=tStats(t2);
-  return `<div style="padding:16px 20px;border-bottom:1px solid var(--border)">
-    <div style="font-size:.6875rem;color:var(--mut);letter-spacing:.08em;margin-bottom:8px;font-family:var(--fm)">ELO VERJETNOST ZMAGE</div>
-    <div style="display:flex;align-items:center;gap:10px">
-      <span style="font-family:var(--fh);font-size:1.3rem;color:${c1};font-weight:700;min-width:44px">${p1}%</span>
-      <div style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden"><div style="height:100%;width:${p1}%;background:${c1};border-radius:4px 0 0 4px"></div></div>
-      <span style="font-family:var(--fh);font-size:1.3rem;color:${c2};font-weight:700;min-width:44px;text-align:right">${p2}%</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:4px">
-      <span style="font-size:.6875rem;color:var(--mut)">ELO: ${r1}</span>
-      <span style="font-size:.6875rem;color:var(--mut)">ELO: ${r2}</span>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-bottom:1px solid var(--border)">
-    ${[{t:t1,c:c1,st:st1},{t:t2,c:c2,st:st2}].map(({t,c,st})=>`
-      <div style="background:var(--bg);padding:14px 16px">
-        <div style="font-size:.7rem;font-weight:600;color:${c};margin-bottom:8px">${TEAM_SHORT[normalizeTeamName(t)]||t}</div>
-        ${st?`<div style="display:flex;gap:16px;margin-bottom:8px">
-          <div><div style="font-family:var(--fh);font-size:1rem;color:var(--acc)">${st.avg}</div><div style="font-size:.6875rem;color:var(--mut)">TOČ+/TM</div></div>
-          <div><div style="font-family:var(--fh);font-size:1rem;color:var(--mut)">${st.def}</div><div style="font-size:.6875rem;color:var(--mut)">TOČ-/TM</div></div>
-        </div>`:''}
-        <div style="display:flex;gap:3px">${teamForm(t)}</div>
-      </div>`).join('')}
-  </div>
-  ${h2hMs.length?`<div style="padding:14px 20px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div style="font-size:.6875rem;color:var(--mut);font-family:var(--fm)">MEDSEBOJNI (zadnjih ${h2hMs.length})</div>
-      <div style="font-family:var(--fh)"><span style="color:${c1}">${h2hW1}</span><span style="color:var(--mut)"> – </span><span style="color:${c2}">${h2hW2}</span></div>
-    </div>${h2hRows}</div>`:'<div class="empty" style="padding:20px">Ni medsebojnih tekem</div>'}`;
-}
+function renderMatchPreview(matchInfo){return Court.preview(matchInfo)}
 
 
 // ═══════════════════════════════════════════════════
@@ -12986,10 +12896,12 @@ function drawRaceStandings(){
       <td style="color:#ef4444">${rdMs.length-W}</td>
       <td style="font-weight:800;color:var(--acc);font-size:.95rem">${s.pts}</td></tr>`;
   }).join('');
+  const oldRows=Court.positions(wrap);
   wrap.innerHTML=`<div class="sec-head" style="--sh-c:var(--acc);margin:0 0 12px">Lestvica — krog ${currentRound}</div>
     <div style="overflow-x:auto;border-radius:14px;border:1px solid var(--border)"><table class="standings-table"><thead><tr>
       <th>M</th><th style="text-align:left;padding-left:30px">EKIPA</th><th></th><th>T</th><th>Z</th><th>P</th><th>TČ</th>
     </tr></thead><tbody>${rows}</tbody></table></div>`;
+  Court.move(wrap,oldRows);
 }
 
 // ═══ RACE PLAYBACK ═══
