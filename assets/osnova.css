@@ -1,0 +1,2365 @@
+:root{--bg:#0a0a0c;--card:#141417;--card2:#1b1b1f;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);--acc:#f97316;--blue:#3b82f6;--purple:#a855f7;--green:#10b981;--red:#ef4444;--teal:#14b8a6;--teal2:#2dd4bf;--text:#f4f4f5;--sub:#a1a1aa;--mut:#8b8b94;/* bilo .28 = kontrast 2,3:1; zdaj ~5,3:1 (WCAG AA 4,5:1). --sub sorazmerno .5 -> .66 */--fh:'Inter',system-ui,sans-serif;--fm:'Inter',system-ui,sans-serif;--fs:'Barlow Condensed','Inter',sans-serif;--fd:'Barlow Condensed','Inter',sans-serif;
+  /* Tipografska skala (modularna, ratio ~1.25) */
+  --t-xs:.7rem; --t-sm:.82rem; --t-base:.95rem; --t-md:1.1rem; --t-lg:1.4rem; --t-xl:1.85rem; --t-2xl:2.4rem; --t-3xl:3.2rem;
+  /* Razmiki (8px sistem) */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px;
+  /* Sence + radiji */
+  --r-sm:8px; --r-md:12px; --r-lg:14px; --r-xl:16px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.2); --sh-md:0 4px 16px -4px rgba(0,0,0,.35); --sh-lg:0 12px 40px -12px rgba(0,0,0,.5)}
+:root[data-theme="light"]{--bg:#f6f6f7;--card:#ffffff;--card2:#f1f1f3;--border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.15);--text:#18181b;--sub:#52525b;--mut:#6b6b74;--green:#059669;--acc:#ea580c}
+:root[data-theme="light"] body{background:var(--bg)}
+:root[data-theme="light"] .hdr{background:rgba(246,246,247,.94)}
+:root[data-theme="light"] .skeleton{background:linear-gradient(90deg,rgba(0,0,0,.04) 25%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.04) 75%);background-size:200% 100%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.hdr{background:rgba(10,10,12,.86);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border);padding:var(--sp-3) var(--sp-6);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:var(--sp-4)}
+.hdr-title{font-family:var(--fh);font-size:1.35rem;font-weight:800;letter-spacing:-.02em;color:var(--text);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.hdr-title span{color:var(--acc);font-weight:800}
+.hdr-title::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}.hdr-title span{color:var(--acc)}
+.hdr-right{display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end}
+.hdr-select{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:var(--r-sm);padding:8px 12px;font-family:var(--fh);font-size:var(--t-sm);font-weight:600;cursor:pointer;transition:border-color .2s}
+.hdr-select:hover{border-color:var(--border2)}
+.hdr-live{background:var(--green);color:#fff;padding:6px 12px;border-radius:100px;font-family:var(--fh);font-size:var(--t-xs);font-weight:700;letter-spacing:.04em;animation:hdrLivePulse 2s infinite}
+/* Lastno ime: livePulse je spodaj definiran se enkrat (s pomanjsanjem za piko
+   v kartici tekme) in je to povozil — znacka LIVE se je krcila na 80 %. */
+@keyframes hdrLivePulse{0%,100%{opacity:1}50%{opacity:.6}}
+.hdr-install{display:inline-flex;align-items:center;gap:6px;background:var(--text);border:none;color:var(--bg);border-radius:var(--r-sm);padding:8px 14px;font-family:var(--fh);font-size:.78rem;font-weight:700;cursor:pointer;transition:transform .1s}
+.hdr-install:active{transform:scale(.96)}
+.nav{display:flex;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.nav-row{display:flex;gap:1px;padding:4px 20px;overflow-x:auto;justify-content:center;align-items:center;position:relative}
+/* En sam podcrtaj, ki zdrsne z zavihka na zavihek. Prej ga je imel vsak
+   gumb svojega (::after), zato se ob menjavi ni nikamor premaknil — samo
+   izginil je na enem in se prikazal na drugem. */
+.nav-ind{position:absolute;bottom:-1px;height:2px;background:var(--acc);border-radius:2px;
+  pointer-events:none;opacity:0;will-change:transform,width;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nav-ind.on{opacity:1}
+
+.nb{padding:8px 15px;border-radius:var(--r-sm);border:none;background:transparent;color:var(--mut);font-family:var(--fm);font-size:var(--t-sm);font-weight:500;cursor:pointer;transition:color .18s,background .18s;letter-spacing:.01em;white-space:nowrap}
+.nb:hover{color:var(--text);background:var(--card)}.nb.active{background:var(--card2);color:var(--acc);font-weight:700;position:relative}
+
+.content{padding:var(--sp-6) var(--sp-5);max-width:1500px;margin:0 auto;min-height:calc(100vh - 120px)}
+.tab{display:none}
+.tab.active{display:block}
+.ctrls{display:flex;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-5);flex-wrap:wrap}
+select{background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:7px 34px 7px 12px;border-radius:7px;font-family:var(--fs);font-size:.82rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23475569' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;background-size:20px}
+select:focus{outline:none;border-color:var(--acc)}
+.tgl{display:flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.tb{padding:8px 14px;min-height:38px;border:none;background:var(--card2);color:var(--mut);font-family:var(--fs);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.tb.active{background:var(--acc);color:#fff}
+.team-hdr{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:10px;margin-bottom:14px;border:1px solid var(--border2);background:linear-gradient(135deg,var(--card2),var(--card));position:relative;overflow:hidden}
+.team-hdr::after{content:'';position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:var(--tc,var(--acc));opacity:.06}
+.tdot{width:12px;height:12px;border-radius:50%;background:var(--tc,var(--acc));flex-shrink:0}
+.tname{font-family:var(--fh);font-size:1.7rem;letter-spacing:.04em;color:var(--tc,var(--acc))}
+.tmeta{font-size:.72rem;color:var(--mut);font-family:var(--fm)}
+.tstats{display:flex;gap:20px;margin-left:auto}
+
+.ps-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;justify-items:center}
+.ps-tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ts{text-align:center}.tsv{font-family:var(--fh);font-size:1.4rem}
+.tsl{font-size:.6875rem;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.std-team-bar{display:inline-block;width:3px;height:18px;border-radius:2px;flex-shrink:0;margin-right:2px}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+.tw-hint{display:none;font-family:var(--fs);font-size:.6875rem;color:var(--mut);
+  letter-spacing:.06em;text-align:right;margin:0 2px 6px}
+.st{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:.75rem}
+.st .gr{font-size:.6875rem;letter-spacing:.12em;text-align:center;padding:3px;font-family:var(--fh);border-bottom:1px solid var(--border)}
+.gr-met{background:#0f0f20;color:var(--acc)}.gr-sk{background:#0a1020;color:var(--blue)}.gr-on{background:#120a20;color:var(--purple)}.gr-bl{background:#0a1a12;color:var(--green)}.gr-em{background:#0e0e1a;color:transparent}
+.st thead{position:sticky;top:0;z-index:5}
+.st th{background:var(--card2);color:var(--mut);font-weight:600;text-transform:uppercase;font-size:.6875rem;letter-spacing:.07em;padding:11px 7px;text-align:center;cursor:pointer;white-space:nowrap;border-bottom:2px solid var(--border);transition:color .2s;user-select:none}
+.st th:hover{color:var(--acc)}.st th.sa::after{content:" ↑";color:var(--acc)}.st th.sd::after{content:" ↓";color:var(--acc)}.st th.sa,.st th.sd{color:var(--acc)}
+.st th:first-child,.st td:first-child{text-align:left;padding-left:12px;min-width:160px;font-family:var(--fs);font-weight:500}
+.st td{padding:10px 7px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap;transition:background .12s;font-variant-numeric:tabular-nums}
+.st tr:hover td{background:rgba(249,115,22,.04)}
+/* EN sam poudarek za vodilnega v kategoriji. Prej so bile štiri barve
+   (oranžna/modra/vijolična/zelena), a katero kategorijo celica predstavlja,
+   pove že stolpec — barva je bila podvojena informacija. Hkrati sta zelena
+   in rdeča s tem izgubili edini pomen, ki ga morata imeti: dobro/slabo. */
+.lp,.lr,.la,.le{background:rgba(249,115,22,.14)!important;color:var(--acc)!important;font-weight:700}
+/* Odstotki meta: signal ostane, a ne na barvni osi. Zelena in rdeča morata
+   povsod pomeniti samo smer izida (zmaga/poraz, razlika v koših); tu ju je
+   prej jemala uspešnost meta. Namesto barve zato kontrast in teža:
+   odličen met izstopa, slab se umakne. */
+.phi{color:var(--text);font-weight:700}
+.pmd{color:var(--text)}
+.plo{color:var(--sub);font-weight:400}
+.td-pct{display:flex;flex-direction:column;align-items:center;gap:1px}
+.td-pct-sub{font-size:.6875rem;color:var(--mut);font-family:var(--fm);line-height:1}
+.ldrs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.lch{padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.lct{font-family:var(--fh);font-size:1rem;letter-spacing:.05em}
+.lcb{padding:4px 0}
+.lr2{display:flex;align-items:center;gap:7px;padding:5px 14px;border-bottom:1px solid rgba(26,26,50,.5)}
+.lr2:last-child{border-bottom:none}.lr2:hover{background:rgba(255,255,255,.02)}
+.lrk{width:16px;font-size:.7rem;font-family:var(--fm);color:var(--mut);flex-shrink:0}
+.lrk.g{color:#fbbf24;font-weight:700}.lrk.s{color:#cbd5e1}.lrk.b{color:#c97c3a}
+.lri{flex:1;min-width:0}
+.lrn{font-size:.78rem;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrtm{font-size:.6875rem;color:var(--mut)}
+.lrv{font-family:var(--fm);font-size:.88rem;font-weight:600;flex-shrink:0;text-align:right}
+.lrv-sub{font-family:var(--fm);font-size:.6875rem;color:var(--mut);text-align:right;margin-top:1px}
+.age-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.age-wrap{grid-template-columns:1fr}}
+.act{font-family:var(--fh);font-size:1.3rem;letter-spacing:.04em;margin-bottom:14px;color:var(--sub)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:160px;padding-bottom:28px;position:relative}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;position:relative;cursor:default}
+.at{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}
+.at th{text-align:left;padding:6px 8px;color:var(--mut);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.at td{padding:7px 8px;border-bottom:1px solid rgba(26,26,50,.5);font-family:var(--fm);text-align:center}
+.at td:first-child{font-family:var(--fs);font-weight:500}
+.at tr:last-child td{border-bottom:none}
+.si{background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:8px 14px;border-radius:7px;font-family:var(--fs);font-size:.85rem;width:280px}
+.si::placeholder{color:var(--mut)}.si:focus{outline:none;border-color:var(--acc)}
+.srch-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pname-link{cursor:pointer;transition:color .15s}
+.pname-link:hover{color:var(--acc)!important;text-decoration:underline}
+/* Ime v boxscoreu je klikljivo — tudi med živo tekmo. Podčrtana pikčasta
+   črta pove, da se da klikniti, ne da bi vrstico prebarvala. */
+.box-player{cursor:pointer;border-bottom:1px dotted rgba(255,255,255,.25);transition:color .15s}
+.box-player:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.box-total td{border-top:1px solid var(--border2);color:var(--sub)}
+.filter-note{font-size:.72rem;color:var(--mut);font-family:var(--fm);padding:6px 0}
+/* STAT TOOLTIPS */
+.stat-tip{position:relative;cursor:help;border-bottom:1px dotted var(--mut)}
+.th-q{font-size:.6875rem;margin-left:2px;color:var(--mut);opacity:0;transition:opacity .18s;vertical-align:super}
+th:hover .th-q{opacity:.7}
+@media(hover:none){.th-q{opacity:.45}}
+.stat-tip::after{
+  content:attr(data-tip);
+  display:none;
+  position:absolute;
+  top:calc(100% + 6px);
+  left:0;
+  background:#1a1a2e;
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:8px 12px;
+  font-size:.72rem;
+  font-family:var(--fs);
+  font-weight:400;
+  color:var(--text);
+  white-space:nowrap;
+  z-index:1000;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+  pointer-events:none;
+  max-width:280px;
+  white-space:normal;
+  width:max-content;
+  text-align:left;
+  line-height:1.5;
+}
+.stat-tip:hover::after{display:block}
+.section-title{font-family:var(--fh);font-size:1.5rem;letter-spacing:.04em;margin-bottom:14px;color:var(--sub)}
+.empty{text-align:center;padding:40px;color:var(--mut);font-size:.9rem}
+/* PLAYER OVERLAY */
+#player-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.pp-modal{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);width:100%;max-width:960px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 32px 90px -20px rgba(0,0,0,.8);animation:ppModalIn .4s cubic-bezier(.16,.84,.3,1)}
+@keyframes ppModalIn{from{opacity:0;transform:scale(.97) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.pp-close{position:sticky;top:14px;float:right;margin:14px 16px 0 0;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:.95rem;z-index:10;transition:background .2s,color .2s,transform .15s;backdrop-filter:blur(8px)}
+.pp-close:hover{background:rgba(255,255,255,.16);color:#fff;transform:scale(1.08)}
+.pp-close:hover{background:var(--red);color:white}
+.pp-body{display:grid;grid-template-columns:300px 1fr;gap:0;border-top:1px solid var(--border)}
+@media(max-width:700px){.pp-body{grid-template-columns:1fr}}
+.pp-left{padding:18px 16px;border-right:1px solid var(--border)}
+.pp-right{padding:18px 20px;overflow-y:auto}
+.pp-section-title{font-family:var(--fh);font-size:.95rem;letter-spacing:.08em;color:var(--mut);margin-bottom:10px;text-transform:uppercase}
+.adv-grid{display:flex;flex-direction:column;gap:8px}
+.adv-row{display:grid;grid-template-columns:70px 1fr 52px;align-items:center;gap:8px}
+.adv-lbl{font-size:.72rem;color:var(--sub);text-align:right;font-family:var(--fm)}
+.adv-bar-wrap{background:rgba(255,255,255,.05);border-radius:4px;height:8px;overflow:hidden}
+.adv-bar{height:100%;border-radius:4px;transition:width .5s ease}
+.adv-val{font-family:var(--fm);font-size:.78rem;font-weight:600}
+.pp-table{width:100%;border-collapse:collapse;font-size:.76rem;margin-top:4px}
+.pp-table th{text-align:left;padding:5px 8px;color:var(--mut);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.pp-table td{padding:5px 8px;border-bottom:1px solid rgba(26,26,50,.5);font-family:var(--fm)}
+.pp-table td:first-child{font-family:var(--fs);color:var(--sub);font-size:.72rem}
+.pp-table tr:last-child td{border-bottom:none}
+.cbar-row{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center;margin-bottom:6px}
+.cbar-name{font-family:var(--fm);font-size:.72rem;font-weight:600}
+.cbar-bars{display:flex;flex-direction:column}
+.cbar-lbl{font-size:.6875rem;color:var(--mut);text-align:center;letter-spacing:.04em}
+/* LOADING */
+#loading-overlay{position:fixed;inset:0;background:radial-gradient(ellipse 800px 600px at 50% 40%,rgba(249,115,22,.08),transparent 60%),var(--bg);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.load-title{font-family:var(--fh);font-size:2.5rem;letter-spacing:.08em;color:var(--acc)}
+.load-sub{font-size:.85rem;color:var(--mut);font-family:var(--fm)}
+.load-bar-wrap{width:300px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.load-bar{height:100%;background:linear-gradient(90deg,var(--acc),#fbbf24,var(--acc));background-size:200% 100%;border-radius:3px;transition:width .3s;animation:loadShimmer 1.5s linear infinite;box-shadow:0 0 12px rgba(249,115,22,.5)}@keyframes loadShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes ballBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(180deg)}}
+.load-detail{font-size:.72rem;color:var(--mut);font-family:var(--fm);min-height:20px;text-align:center}
+/* MATCHES TAB */
+.round-title{font-family:var(--fh);font-size:1.1rem;letter-spacing:.06em;color:var(--mut);margin-bottom:8px;padding:6px 0;border-bottom:2px solid var(--border);transition:color .2s}
+.matches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+@keyframes pulse-border{0%,100%{border-color:#22c55e}50%{border-color:#16a34a}}
+.mc-teams{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.mc-team{font-family:var(--fh);font-size:1rem;letter-spacing:.04em;flex:1}
+.mc-team.away{text-align:right}
+.mc-score{font-family:var(--fd);font-size:2rem;font-weight:700;letter-spacing:-.03em;text-align:center;flex-shrink:0}
+.mc-score.win1{color:var(--acc)}
+.mc-score.win2{color:var(--blue)}
+.mc-meta{font-size:.6875rem;color:var(--mut);display:flex;justify-content:space-between}
+.mc-status{font-size:.6875rem;padding:2px 8px;border-radius:10px;font-weight:600;letter-spacing:.04em}
+.mc-status.finished{background:rgba(52,211,153,.15);color:var(--green)}
+.mc-status.scheduled{background:rgba(148,163,184,.1);color:var(--sub)}
+.mc-status.live{background:rgba(34,197,94,.2);color:#22c55e}
+/* MATCH DETAIL OVERLAY */
+#match-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:998;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.mo-modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:1100px;max-height:94vh;overflow-y:auto;position:relative}
+.mo-close{position:sticky;top:12px;float:right;margin:12px 14px 0 0;width:32px;height:32px;border-radius:50%;background:var(--card2);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--sub);z-index:10}
+.mo-close:hover{background:var(--red);color:white}
+.mo-score{font-family:var(--fd);font-size:3.5rem;font-weight:800;letter-spacing:-.04em;color:var(--acc);line-height:1}
+.mo-body{padding:16px 20px}
+.mo-section{margin-bottom:20px}
+.mo-section-title{font-family:var(--fh);font-size:1rem;letter-spacing:.06em;color:var(--mut);margin-bottom:10px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+/* MOMENTUM CHART */
+.momentum-wrap{background:var(--card2);border-radius:8px;padding:12px;margin-bottom:16px}
+/* LIVE SCORES */
+.live-container{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.live-container{grid-template-columns:1fr}}
+.live-section-title{font-family:var(--fh);font-size:1.3rem;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.live-card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s;cursor:pointer;position:relative}
+.live-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.live-card.is-live{border-color:rgba(239,68,68,.4);box-shadow:0 0 20px rgba(239,68,68,.08)}
+.live-card.is-today{border-color:rgba(249,115,22,.25)}
+.live-pulse{display:inline-flex;align-items:center;gap:4px;color:#ef4444;font-weight:700}
+.live-pulse::before{content:'';width:7px;height:7px;border-radius:50%;background:#ef4444;animation:livePulse 1.2s ease infinite}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.live-score{font-family:var(--fs);font-size:2.3rem;font-weight:800;letter-spacing:-.02em;text-align:center;min-width:90px;color:var(--text);align-self:center}
+.live-score.upcoming{font-size:1rem;color:var(--mut)}
+.live-quarter{background:rgba(239,68,68,.15);color:#ef4444;padding:2px 8px;border-radius:10px;font-weight:700;font-size:.6875rem}
+.live-ticker{background:var(--card2);border-top:1px solid var(--border);padding:8px 14px;font-size:.7rem;font-family:var(--fm);color:var(--sub);max-height:80px;overflow-y:auto}
+.live-ticker-item{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px}
+.live-ticker-time{color:var(--mut);flex-shrink:0;width:36px}
+.live-empty{text-align:center;padding:60px 20px;color:var(--mut);font-size:.85rem}
+.live-empty-icon{font-size:3rem;margin-bottom:12px;opacity:.4}
+.score-updated{animation:scoreFlash .5s ease}
+@keyframes scoreFlash{0%{color:var(--acc)}100%{color:var(--text)}}
+/* ATTENDANCE */
+.att-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.att-trend{display:flex;align-items:flex-end;gap:2px;height:40px}
+.att-trend-bar{flex:1;border-radius:2px 2px 0 0;min-height:2px;background:var(--blue);opacity:.7;cursor:default;transition:opacity .15s}
+.att-trend-bar:hover{opacity:1}
+/* HERO PAGE */
+#hero-overlay{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+#hero-overlay::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(249,115,22,.10),transparent 70%);pointer-events:none}
+.hero-wrap{position:relative;z-index:1;text-align:center;padding:var(--sp-5);max-width:640px;width:100%}
+.hero-eyebrow{font-family:var(--fm);font-size:var(--t-xs);letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-bottom:var(--sp-5)}
+.hero-title{font-family:var(--fh);font-size:clamp(3.2rem,12vw,6.5rem);font-weight:800;letter-spacing:-.045em;line-height:.9;margin:0 0 var(--sp-5);color:var(--text)}
+.hero-title span{background:linear-gradient(120deg,var(--acc),#fbbf24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:var(--t-md);color:var(--sub);margin:0 auto var(--sp-7);font-family:var(--fm);max-width:380px;line-height:1.5;font-weight:400}
+@keyframes ctaBreathe{0%,100%{box-shadow:0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(249,115,22,0)}50%{box-shadow:0 1px 0 rgba(255,255,255,.1),0 0 28px -2px rgba(249,115,22,.35)}}
+/* Lige so glavna izbira: kartice so dovolj velike, da jih oko prebere kot
+   gumbe, in nosijo barvo svoje lige. */
+.hero-leagues{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);margin-top:var(--sp-6)}
+.hero-lg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:18px 18px 16px;cursor:pointer;text-align:left;position:relative;overflow:hidden;
+  transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.hero-lg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lgc)}
+.hero-lg:hover{border-color:var(--lgc);transform:translateY(-4px);
+  box-shadow:0 14px 34px -14px var(--lgc)}
+.hero-lg:active{transform:translateY(-1px)}
+.hero-lg-top{display:flex;align-items:center;gap:8px}
+.hero-lg-dot{width:9px;height:9px;border-radius:50%;background:var(--lgc);color:var(--lgc);
+  flex:0 0 auto;transition:box-shadow .25s,transform .25s}
+.hero-lg:hover .hero-lg-dot{transform:scale(1.3);box-shadow:0 0 12px 2px currentColor}
+.hero-lg-name{font-family:var(--fh);font-weight:800;font-size:1.25rem;color:var(--text);letter-spacing:-.02em}
+.hero-lg-desc{font-family:var(--fh);font-size:.9rem;color:var(--sub);font-weight:500}
+.hero-lg-note{font-family:var(--fm);font-size:.6875rem;color:var(--mut);line-height:1.35}
+
+/* Kaj je na strani — kratko, pod izbiro, ne kot okno cez vsebino. */
+.hero-what{margin-top:var(--sp-6);font-family:var(--fm);font-size:.78rem;color:var(--mut);line-height:1.6}
+.hero-what b{color:var(--sub);font-weight:600}
+.hero-all{display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
+  font-family:var(--fm);font-size:.78rem;color:var(--sub);text-decoration:underline;
+  text-underline-offset:3px;transition:color .2s}
+.hero-all:hover{color:var(--text)}
+
+@media(max-width:640px){
+  .hero-leagues{grid-template-columns:1fr;gap:var(--sp-2)}
+  .hero-lg{flex-direction:row;align-items:center;gap:10px;padding:14px 16px}
+  .hero-lg-note{display:none}          /* na telefonu bi tretja vrstica razbila vrsto */
+  .hero-lg-desc{margin-left:auto;text-align:right}
+}
+.hero-foot{position:absolute;bottom:var(--sp-5);left:0;right:0;text-align:center;font-family:var(--fm);font-size:var(--t-xs);color:var(--mut);z-index:1;letter-spacing:.02em}
+@media(max-width:560px){
+  .hero-leagues{flex-direction:column;align-items:stretch}
+  .hero-lg{flex-direction:row;align-items:center;gap:var(--sp-3);min-width:0}
+  .hero-lg-dot{margin-bottom:0}
+  .hero-lg-desc{margin-left:auto}
+}
+/* STANDINGS */
+.standings-table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.standings-table tbody td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--border);vertical-align:middle;font-variant-numeric:tabular-nums}
+.standings-table tbody tr:hover{background:var(--card2)}
+.standings-table thead th{background:var(--card2);color:var(--sub);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 10px;text-align:center;border-bottom:2px solid var(--border);white-space:nowrap}
+.standings-table thead th:first-child{text-align:left;padding-left:14px;min-width:200px}
+.standings-table td{padding:8px 10px;text-align:center;border-bottom:1px solid rgba(26,26,50,.5);font-family:var(--fm);white-space:nowrap}
+.standings-table td:first-child{text-align:left;padding-left:14px;font-family:var(--fs)}
+.standings-table tr:hover td{background:rgba(249,115,22,.04)}
+.h2h-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+/* NERD STATS */
+.nerd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.nerd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:20px}
+.nerd-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.nerd-card-title{padding:10px 14px;font-family:var(--fh);font-size:1rem;letter-spacing:.05em;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.nerd-row{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid rgba(26,26,50,.4)}
+.nerd-row:last-child{border-bottom:none}
+.nerd-row:hover{background:rgba(249,115,22,.03)}
+.nerd-rank{width:22px;font-size:.72rem;color:var(--mut);font-family:var(--fm);flex-shrink:0;text-align:center}
+.nerd-info{flex:1;min-width:0}
+.nerd-name{font-size:.82rem;font-weight:500;color:var(--text);line-height:1.2}
+.nerd-team{font-size:.6875rem;color:var(--mut);margin-top:1px}
+.nerd-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;min-width:60px}
+.nerd-val{font-family:var(--fm);font-size:.92rem;font-weight:700;text-align:right}
+.nerd-sub{font-size:.6875rem;color:var(--mut);font-family:var(--fm);text-align:right}
+.nerd-bar-wrap{width:100%;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.nerd-bar{height:100%;border-radius:2px}
+/* Slovarček oznak */
+#gloss-overlay{display:none;position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.gloss-box{background:var(--card);border:1px solid var(--border2);border-radius:var(--r-lg);
+  width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.gloss-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:18px 20px;border-bottom:1px solid var(--border)}
+.gloss-title{font-family:var(--fh);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.gloss-sub{font-family:var(--fm);font-size:.72rem;color:var(--mut);margin-top:3px}
+.gloss-x{background:none;border:none;color:var(--sub);font-size:1.5rem;line-height:1;cursor:pointer;
+  padding:0 4px;transition:color .2s}
+.gloss-x:hover{color:var(--text)}
+.gloss-body{overflow-y:auto;padding:4px 20px 20px}
+.gloss-grp{font-family:var(--fm);font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mut);font-weight:700;margin:18px 0 8px;padding-top:10px;border-top:1px solid var(--border)}
+.gloss-grp:first-child{border-top:none;margin-top:10px;padding-top:0}
+.gloss-item{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:7px 0;align-items:baseline}
+.gloss-k{font-family:var(--fs);font-weight:700;font-size:.88rem;color:var(--acc)}
+.gloss-n{font-family:var(--fh);font-size:.86rem;font-weight:600;line-height:1.3}
+.gloss-d{font-family:var(--fm);font-size:.7rem;color:var(--mut);line-height:1.5;margin-top:2px}
+.gloss-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--border);
+  font-family:var(--fm);font-size:.6875rem;color:var(--mut);line-height:1.55}
+@media(max-width:640px){
+  .gloss-box{max-height:88vh}
+  .gloss-item{grid-template-columns:60px 1fr;gap:10px}
+  .gloss-body{padding:4px 16px 16px}
+  .gloss-head{padding:15px 16px}
+}
+/* BFF — par podajalec → strelec */
+.bff-pair{display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.2}
+.bff-arrow{color:#f472b6;font-weight:700;flex-shrink:0}
+.bff-back{color:var(--sub);margin-left:6px}
+.bff-note{padding:10px 14px;border-top:1px solid var(--border);font-size:.6875rem;color:var(--mut);font-family:var(--fm);line-height:1.5}
+.nerd-section-title{font-family:var(--fh);font-size:1.4rem;letter-spacing:.04em;color:var(--sub);margin:20px 0 12px}
+.clutch-def{background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:10px 16px;font-size:.75rem;color:var(--mut);margin-bottom:16px;font-family:var(--fm)}
+.run-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.run-score{font-family:var(--fh);font-size:1.6rem;letter-spacing:.04em}
+.run-meta{flex:1;font-size:.75rem;color:var(--mut)}
+.run-game{font-size:.72rem;color:var(--sub);margin-top:2px}
+/* TREND CHART */
+.trend-wrap{margin-top:8px}
+.trend-bars{display:flex;gap:3px;align-items:flex-end;height:50px}
+.trend-bar{flex:1;border-radius:2px 2px 0 0;min-height:2px;position:relative;cursor:default}
+.trend-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:4px;padding:3px 7px;font-size:.6875rem;white-space:nowrap;color:var(--text);font-family:var(--fm);z-index:10}
+
+/* ─── Mobile Bottom Nav ─── */
+@media(max-width:768px){
+  #mobile-nav{
+    display:flex !important;
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:rgba(10,10,10,.95);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-top:1px solid rgba(255,255,255,.08);
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+    z-index:150;
+    justify-content:space-around;
+  }
+  .mbn-btn{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:none;border:none;color:rgba(255,255,255,.35);
+    cursor:pointer;padding:6px 8px;border-radius:10px;
+    transition:all .18s ease;flex:1;max-width:64px;
+  }
+  .mbn-btn.active{color:var(--acc)}
+  .mbn-btn:active{transform:scale(.92)}
+  .mbn-icon{font-size:1.2rem;line-height:1}
+  .mbn-lbl{font-size:.6875rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+  .nav{display:none !important}
+  .content{padding-bottom:84px !important}
+  .hdr{padding:10px 14px}
+}
+
+/* ─── Mobile Header & Liga Selector ─── */
+@media(max-width:768px){
+  /* Header kompakten */
+  .hdr{
+    padding:8px 12px;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .hdr-title{font-size:1.2rem}
+
+  /* Liga gumbi večji, bolj tapabilni */
+  .hdr-right{align-items:flex-start;gap:4px;width:100%}
+  .hdr-right > div{width:100%;justify-content:space-between}
+  .hdr-right .tgl{flex:1}
+  .hdr-right .tgl button{
+    flex:1;
+    padding:10px 8px;
+    font-size:.85rem;
+    font-weight:700;
+    min-height:40px;
+  }
+
+  /* Cache gumb skrij na mobile */
+  button[onclick="cacheClear()"]{display:none}
+
+  /* Live badge manjši */
+  #live-badge{font-size:.72rem;padding:2px 8px}
+
+  /* Tabs scrollable */
+  .content{padding-bottom:84px !important}
+
+  /* Match cards na mobile */
+  .mc-score{font-size:1.4rem}
+  .mc-team{font-size:.78rem}
+
+  /* Overlay full screen na mobile */
+  .mo-modal{
+    width:100% !important;
+    max-width:100% !important;
+    height:100vh !important;
+    border-radius:0 !important;
+    margin:0 !important;
+  }
+
+  /* Player overlay full screen */
+  .pp-modal{
+    width:100% !important;
+    max-width:100% !important;
+    height:100vh !important;
+    border-radius:0 !important;
+  }
+
+  /* Starost/obisk grafi */
+  .age-wrap svg{height:120px}
+}
+
+@media(max-width:768px){
+  #mobile-nav{
+    overflow-x:auto;
+    justify-content:flex-start;
+    gap:0;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  #mobile-nav::-webkit-scrollbar{display:none}
+  .mbn-btn{min-width:56px;flex-shrink:0}
+}
+
+/* Animated hero canvas orbs */
+.hero-bg{
+  background:
+    radial-gradient(ellipse at 15% 60%,rgba(249,115,22,.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 20%,rgba(168,85,247,.05) 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 90%,rgba(59,130,246,.04) 0%,transparent 40%);
+  animation:heroBgShift 12s ease-in-out infinite alternate;
+}
+@keyframes heroBgShift{
+  0%{opacity:1;transform:scale(1)}
+  50%{opacity:.8;transform:scale(1.02)}
+  100%{opacity:1;transform:scale(1)}
+}
+/* Smooth fade in for content */
+.hero-wrap{animation:fadeUp .6s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* ═══ PREMIUM PLAYER CARDS ═══ */
+.hcard-photo{position:absolute;right:0;bottom:0;height:88%;width:auto;max-width:48%;object-fit:contain;object-position:bottom right;z-index:1;opacity:.92;filter:drop-shadow(-4px 0 12px rgba(0,0,0,.25));-webkit-mask-image:linear-gradient(to left,#000 60%,transparent);mask-image:linear-gradient(to left,#000 60%,transparent)}
+.hero-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:760px){.hero-cards{grid-template-columns:1fr}}
+.hcard{position:relative;border-radius:18px;padding:20px;overflow:hidden;border:1px solid var(--border2);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.hcard:hover{transform:translateY(-4px) scale(1.015)}
+.hcard::before{content:'';position:absolute;inset:0;background:var(--hc-grad);opacity:.92;z-index:0}
+.hcard::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);z-index:0}
+.hcard>*{position:relative;z-index:2}
+.hcard-rank{position:absolute;top:14px;right:16px;font-family:var(--fh);font-size:2.4rem;font-weight:800;color:rgba(255,255,255,.18);line-height:1;z-index:1}
+.hcard-cat{font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm);margin-bottom:auto}
+.hcard-val{font-family:var(--fs);font-size:3rem;font-weight:800;color:#fff;line-height:.95;letter-spacing:-.03em;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.hcard-val small{font-size:1rem;font-weight:600;opacity:.8;margin-left:3px}
+.hcard-name{font-family:var(--fh);font-size:1.05rem;font-weight:700;color:#fff;margin-top:6px;letter-spacing:.01em}
+.hcard-team{font-size:.72rem;color:rgba(255,255,255,.8);font-family:var(--fm)}
+.hcard-spark{display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:8px}
+.hcard-spark span{flex:1;background:rgba(255,255,255,.55);border-radius:2px 2px 0 0;min-height:2px}
+.hcard-share{position:absolute;bottom:14px;right:14px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;transition:background .2s;opacity:0}
+.hcard:hover .hcard-share{opacity:1}
+.hcard-share:hover{background:rgba(255,255,255,.32)}
+
+/* ═══ STAT-OF-THE-DAY HERO BANNER ═══ */
+.featured-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:22px}
+.fstat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.fstat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--fs-color,var(--acc))}
+.fstat-lbl{font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-family:var(--fm);margin-bottom:6px}
+.fstat-val{font-family:var(--fs);font-size:1.7rem;font-weight:800;color:var(--fs-color,var(--acc));line-height:1}
+.fstat-name{font-size:.72rem;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ═══ LIVE TICKER ═══ */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);padding:9px 0;margin-bottom:0;position:relative}
+.ticker-track{display:flex;gap:42px;white-space:nowrap;animation:tickerScroll 38s linear infinite;width:max-content}
+.ticker-wrap:hover .ticker-track{animation-play-state:paused}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-family:var(--fm);color:var(--sub)}
+.ticker-item b{color:var(--text);font-weight:600}
+.ticker-dot{width:5px;height:5px;border-radius:50%;background:var(--acc);flex-shrink:0}
+
+/* ═══ SHARE CARD MODAL ═══ */
+#share-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1200;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:16px}
+.info-tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--card2);border:1px solid var(--border2);color:var(--mut);font-size:.6875rem;font-weight:700;font-family:var(--fm);cursor:pointer;margin-left:6px;vertical-align:middle;position:relative;flex-shrink:0;user-select:none}
+.info-tip:hover{color:var(--text);border-color:var(--acc)}
+.info-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:240px;max-width:78vw;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;font-size:.76rem;font-weight:400;line-height:1.45;color:var(--sub);text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s;z-index:1000;pointer-events:none}
+.info-tip:hover::after,.info-tip.open::after{opacity:1;visibility:visible}
+#share-canvas-wrap{border-radius:20px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);max-width:92vw}
+#share-canvas{display:block;max-width:100%;height:auto}
+.share-actions{display:flex;gap:10px}
+.share-btn{padding:11px 22px;border-radius:12px;font-family:var(--fh);font-size:.9rem;font-weight:700;letter-spacing:.03em;cursor:pointer;border:none;transition:transform .15s,opacity .2s}
+.share-btn:hover{transform:translateY(-2px)}
+.share-btn.primary{background:var(--acc);color:#fff}
+.share-btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+
+/* ═══ PREMIUM STANDINGS ═══ */
+.standings-table tbody tr{transition:background .15s}
+.standings-table tbody tr td:first-child{position:relative}
+.std-pos{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font-family:var(--fh);font-weight:800;font-size:.82rem;position:relative}
+.std-pos.zone-cl::before,.std-pos.zone-rel::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:4px;height:30px;border-radius:2px}
+.std-pos.zone-cl::before{background:#22c55e}
+.std-pos.zone-rel::before{background:#ef4444}
+.std-pos.p1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#000;box-shadow:0 2px 12px rgba(251,191,36,.4)}
+.std-pos.p2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#000}
+.std-pos.p3{background:linear-gradient(135deg,#d97c4a,#b45309);color:#fff}
+.std-pos.pn{background:var(--card2);color:var(--sub)}
+.std-team-cell{display:flex;align-items:center;gap:9px}
+.std-team-name{font-weight:600;font-size:.86rem}
+.form-dot{width:19px;height:19px;border-radius:6px;font-size:.6875rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);letter-spacing:-.02em}
+.form-dot.w{background:linear-gradient(135deg,#34d399,#10b981)}
+.form-dot.l{background:linear-gradient(135deg,#f87171,#dc2626)}
+.std-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.6875rem;color:var(--mut);font-family:var(--fm);margin:8px 0 4px}
+.std-legend span{display:inline-flex;align-items:center;gap:5px}
+.std-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* ═══ GLOBAL DEPTH — subtle gradient bg + glow accents ═══ */
+body{background:var(--bg)}
+.lc,.nerd-card,.att-card,.fstat{transition:transform .2s,border-color .2s,box-shadow .2s}
+.lc:hover,.nerd-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+
+/* ═══ SECTION HEADERS WITH ACCENT ═══ */
+.sec-head{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-size:.95rem;letter-spacing:.04em;margin:16px 0 12px;color:var(--text)}
+.sec-head::before{content:'';width:4px;height:18px;border-radius:2px;background:var(--sh-c,var(--acc))}
+
+/* ═══ HEADER LOGO POLISH ═══ */
+.hdr-title{position:relative}
+.hdr-title::after{content:'';position:absolute;left:0;bottom:-4px;width:38px;height:3px;border-radius:2px;background:var(--acc)}
+
+.elo-bar-fill{animation:eloGrow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes eloGrow{from{width:0 !important;opacity:.3}to{opacity:1}}
+
+/* ═══ PREMIUM PLAYOFF BRACKET ═══ */
+.pbracket{position:relative;overflow-x:auto;padding:8px 4px 20px}
+.pbracket-inner{display:flex;gap:0;align-items:stretch;min-width:max-content}
+.pbcol{display:flex;flex-direction:column;justify-content:space-around;position:relative;padding:0 30px}
+.pbcol-title{font-family:var(--fh);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;text-align:center;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--pbc-c,var(--acc));color:var(--pbc-c,var(--acc))}
+.pbseries{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;width:230px;margin:10px 0;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative}
+.pbseries:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.35);border-color:var(--border2)}
+.pbseries.live{border-color:rgba(239,68,68,.5);box-shadow:0 0 22px rgba(239,68,68,.14)}
+.pbseries.champ{border-color:#fbbf24;box-shadow:0 0 30px rgba(251,191,36,.25)}
+.pbteam{display:flex;align-items:center;gap:9px;padding:11px 13px;position:relative}
+.pbteam+.pbteam{border-top:1px solid var(--border)}
+.pbteam-name{flex:1;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbteam-score{font-family:var(--fs);font-size:1.25rem;font-weight:800;min-width:22px;text-align:center;flex-shrink:0}
+.pbteam.win .pbteam-name{font-weight:800}
+.pbteam.win .pbteam-score{color:#22c55e}
+.pbteam.win::after{content:'▸';position:absolute;left:-2px;color:#22c55e;font-size:.7rem}
+.pbteam.lose{opacity:.45}
+.pbgames{display:flex;gap:3px;padding:7px 13px;background:rgba(255,255,255,.02);border-top:1px solid var(--border);flex-wrap:wrap}
+.pbgame{font-family:var(--fm);font-size:.6875rem;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--mut);white-space:nowrap}
+.pbgame.live{background:rgba(239,68,68,.2);color:#ef4444;font-weight:700}
+.pbseries-tag{font-size:.6875rem;text-align:center;padding:3px;color:var(--mut);font-family:var(--fm);letter-spacing:.05em;border-bottom:1px solid var(--border)}
+/* Champion trophy card */
+.pbchamp-col{display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.pbchamp{text-align:center;padding:24px 20px;background:linear-gradient(155deg,rgba(251,191,36,.12),rgba(251,191,36,.03));border:1px solid rgba(251,191,36,.3);border-radius:16px;width:200px}
+.pbchamp-trophy{font-size:3rem;line-height:1;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(251,191,36,.4))}
+.pbchamp-lbl{font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:#fbbf24;font-family:var(--fm);margin-bottom:6px}
+.pbchamp-name{font-family:var(--fh);font-size:1.15rem;font-weight:800;line-height:1.1}
+.pbchamp-pending{opacity:.4}
+
+/* ═══ MICRO-ANIMATIONS & POLISH ═══ */
+/* Smooth tab content fade-in */
+.tab.active{animation:tabIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Pojav z zamikom in spustni meni — prej GSAP, zdaj CSS. */
+@keyframes staggerIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.stagger-in{animation:staggerIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--sd,0ms)}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.drop-in{animation:dropIn .18s cubic-bezier(.2,.8,.2,1) both}
+
+/* Card hover polish — applies broadly */
+.lc,.nerd-card,.att-card,.fstat,.live-card,.pbseries{will-change:transform}
+.fstat:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+
+/* Animated gradient accent on hover for hero cards */
+.hcard{will-change:transform}
+
+/* Skeleton loader */
+.skeleton{background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.skel-row{height:42px;margin-bottom:8px}
+
+/* Number flip for live scores */
+@keyframes numPop{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--acc)}100%{transform:scale(1)}}
+.num-pop{animation:numPop .5s ease}
+
+/* Pulse glow for live elements */
+@keyframes liveGlow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.live-glow{animation:liveGlow 1.8s infinite}
+
+/* Hero entrance — staggered (Apple-style) */
+.hero-eyebrow{animation:heroFade .7s .1s both}
+.hero-title{animation:heroFade .7s .2s both}
+.hero-sub{animation:heroFade .7s .32s both}
+.hero-leagues{animation:heroFade .7s .44s both}
+.hero-what{animation:heroFade .7s .58s both}
+@keyframes heroFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero-eyebrow,.hero-title,.hero-sub,.hero-leagues,.hero-wrap{animation:none}}
+
+/* Button press feedback */
+.nb,.tb,.share-btn{transition:transform .12s,background .18s,color .18s,opacity .18s}
+.nb:active,.tb:active{transform:scale(.95)}
+
+/* Smooth scroll behavior */
+html{scroll-behavior:smooth}
+
+/* Glow ring on focused/active nav */
+.nb.active{box-shadow:0 2px 12px rgba(249,115,22,.35)}
+
+/* ═══ PLAYER PHOTO ═══ */
+.pp-photo-wrap{position:relative;width:104px;height:120px;flex-shrink:0}
+.pp-photo{width:104px;height:120px;border-radius:16px;object-fit:cover;object-position:top center;border:3px solid rgba(255,255,255,.3);box-shadow:0 8px 24px -6px rgba(0,0,0,.5);background:rgba(255,255,255,.1);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.pp-photo-fallback{width:84px;height:96px;border-radius:14px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:1.8rem;font-weight:800;color:#fff}
+.pp-photo-logo{position:absolute;bottom:-6px;right:-6px;width:32px;height:32px;background:var(--card);border-radius:9px;display:flex;align-items:center;justify-content:center;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.4);border:1px solid var(--border2)}
+@media(max-width:680px){
+  .pp-photo-wrap,.pp-photo,.pp-photo-fallback{width:66px;height:78px}
+  .pp-photo-fallback{font-size:1.3rem}
+}
+
+/* ═══ PLAYER PROFILE REDESIGN ═══ */
+.pp-hero{position:relative;padding:var(--sp-6) var(--sp-6) var(--sp-5);overflow:hidden;border-radius:var(--r-xl) var(--r-xl) 0 0}
+.pp-hero::before{content:'';position:absolute;inset:0;background:var(--pph-grad);opacity:.82;z-index:0}
+.pp-hero>*{position:relative;z-index:1}
+.pp-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07);z-index:0}
+.pp-hero>*{position:relative;z-index:1}
+.pp-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pp-hero-name{font-family:var(--fh);font-size:2.6rem;font-weight:800;letter-spacing:-.04em;line-height:.95;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.pp-hero-meta{font-size:.82rem;color:rgba(255,255,255,.8);font-family:var(--fm);margin-top:6px}
+.pp-hero-signature{text-align:right;flex-shrink:0}
+.pp-hero-signature .sv{font-family:var(--fs);font-size:3.6rem;font-weight:800;color:#fff;line-height:.9;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.pp-hero-signature .sl{font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm)}
+.pp-hero-stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pp-hs{flex:1;min-width:76px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-2);text-align:center}
+.pp-hs-v{font-family:var(--fs);font-size:1.7rem;font-weight:800;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.pp-hs-l{font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm);margin-top:3px}
+.pp-hero-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pp-hero-share{z-index:2;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);color:#fff;font-family:var(--fh);font-size:.78rem;font-weight:700;cursor:pointer;transition:background .2s}
+.pp-hero-share-2k{background:rgba(251,191,36,.25);border-color:rgba(251,191,36,.5)}
+.pp-hero-share-2k:hover{background:rgba(251,191,36,.4)}
+.pp-hero-share:hover{background:rgba(255,255,255,.32)}
+
+/* Donut scoring */
+.pp-donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.pp-donut-legend{display:flex;flex-direction:column;gap:8px;flex:1;min-width:120px}
+.pp-dl-row{display:flex;align-items:center;gap:9px;font-size:.78rem}
+.pp-dl-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.pp-dl-val{margin-left:auto;font-family:var(--fs);font-weight:700;font-size:.85rem}
+
+/* Animated radar draw */
+.radar-poly{animation:radarDraw .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes radarDraw{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+
+/* ═══ MATCH OVERLAY REDESIGN ═══ */
+.mo-hero{position:relative;padding:30px 26px 22px;overflow:hidden}
+.mo-hero::before{content:'';position:absolute;inset:0;background:var(--mo-grad);opacity:.16;z-index:0}
+.mo-hero>*{position:relative;z-index:1}
+.mo-hero-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px}
+.mo-hero-team{display:flex;flex-direction:column;gap:8px;min-height:140px}
+.mo-hero-team.home{align-items:flex-end;text-align:right}
+.mo-hero-team.away{align-items:flex-start;text-align:left}
+.mo-hero-wlabel{margin-top:2px}
+.mo-hero-score{align-self:center;margin-top:30px}
+.mo-hero-tname{font-family:var(--fh);font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mo-hero-score{font-family:var(--fs);font-size:4.2rem;font-weight:800;letter-spacing:-.04em;line-height:.9;display:flex;align-items:center;gap:14px}
+.mo-hero-score .sc{transition:transform .3s}
+.mo-hero-score .sep{font-size:2rem;color:var(--mut);font-weight:400}
+.mo-hero-score .win{color:#fff}
+.mo-hero-score .lose{color:rgba(255,255,255,.4)}
+.mo-hero-wlabel{display:inline-block;margin-top:6px;font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;font-family:var(--fm);padding:3px 9px;border-radius:20px;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+.mo-hero-meta{text-align:center;font-size:.74rem;color:var(--mut);letter-spacing:.02em;margin-top:14px;font-family:var(--fm)}
+
+/* ═══ SPOTLIGHT — IGRALEC SEZONE ═══ */
+.spotlight{position:relative;border-radius:18px;overflow:hidden;padding:26px 28px;margin-bottom:22px;border:1px solid var(--border2);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.spotlight:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.spotlight::before{content:'';position:absolute;inset:0;background:var(--sl-grad);opacity:.94;z-index:0}
+.spotlight::after{content:'';position:absolute;right:-50px;top:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08);z-index:0}
+.spotlight>*{position:relative;z-index:1}
+.spotlight-badge{display:inline-flex;align-items:center;gap:7px;font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85);font-family:var(--fm);font-weight:700;background:rgba(255,255,255,.16);padding:5px 13px;border-radius:20px;backdrop-filter:blur(8px);margin-bottom:16px}
+.spotlight-body{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.spotlight-name{font-family:var(--fh);font-size:2.4rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.spotlight-team{font-size:.85rem;color:rgba(255,255,255,.85);font-family:var(--fm);margin-top:6px}
+.spotlight-stats{display:flex;gap:22px;flex-wrap:wrap}
+.spotlight-stat{text-align:center}
+.spotlight-stat .v{font-family:var(--fs);font-size:2rem;font-weight:800;color:#fff;line-height:1}
+.spotlight-stat .l{font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm);margin-top:3px}
+
+/* ═══ TEAM PROFILE OVERLAY ═══ */
+#team-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:1100;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+.tp-modal{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);width:100%;max-width:860px;position:relative;box-shadow:0 32px 90px -20px rgba(0,0,0,.8);animation:ppModalIn .4s cubic-bezier(.16,.84,.3,1)}
+.tp-hero{position:relative;padding:var(--sp-6) var(--sp-6) var(--sp-5);overflow:hidden;border-radius:var(--r-xl) var(--r-xl) 0 0}
+.tp-hero>*{position:relative;z-index:1}
+.tp-hero::before{content:'';position:absolute;inset:0;background:var(--tp-grad);opacity:.82;z-index:0}
+.tp-hero::after{content:'';position:absolute;right:-50px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07);z-index:0}
+.tp-hero>*{position:relative;z-index:1}
+.tp-name{font-family:var(--fh);font-size:2.3rem;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.tp-rec{font-size:.9rem;color:rgba(255,255,255,.85);font-family:var(--fm);margin-top:8px}
+.tp-stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tp-st{flex:1;min-width:80px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:10px 12px;text-align:center}
+.tp-st-v{font-family:var(--fs);font-size:1.7rem;font-weight:800;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.tp-st-l{font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm);margin-top:3px}
+.tp-body{padding:22px 26px}
+.tp-close{position:absolute;top:16px;right:18px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid var(--border);color:#fff;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:background .2s,transform .15s}
+.tp-close:hover{background:rgba(255,255,255,.22);transform:scale(1.08)}
+.tp-roster-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.tp-roster-row:hover{background:rgba(255,255,255,.03)}
+.tp-rr-name{flex:1;font-weight:600;font-size:.85rem}
+.tp-rr-stat{font-family:var(--fs);font-weight:700;font-size:.82rem;min-width:48px;text-align:right}
+.team-clickable{cursor:pointer;transition:opacity .15s}
+.team-clickable:hover{opacity:.7;text-decoration:underline}
+
+/* ═══ MOBILE POLISH FOR NEW COMPONENTS ═══ */
+@media(max-width:680px){
+  /* Spotlight — stack vertically */
+  .spotlight{padding:20px 18px}
+  .spotlight-body{flex-direction:column;align-items:flex-start;gap:16px}
+  .spotlight-name{font-size:1.8rem}
+  .spotlight-stats{gap:16px;width:100%;justify-content:space-between}
+  .spotlight-stat .v{font-size:1.6rem}
+
+  /* Player profile hero */
+  .pp-hero{padding:22px 18px 18px}
+  .pp-hero-top{flex-direction:column;gap:12px}
+  .pp-hero-name{font-size:2rem}
+  .pp-hero-signature{text-align:left}
+  .pp-hero-signature .sv{font-size:2.8rem}
+  .pp-hero-stats{gap:8px}
+  .pp-hs{min-width:60px;padding:8px 9px}
+  .pp-hs-v{font-size:1.25rem}
+  .pp-hero-actions{margin-top:14px}
+  .pp-donut-wrap{justify-content:center}
+
+  /* Match hero */
+  .mo-hero{padding:22px 16px 16px}
+  .mo-hero-row{gap:10px}
+  .mo-hero-tname{font-size:.95rem}
+  .mo-hero-score{font-size:2.8rem;gap:8px}
+  .mo-hero-score .sep{font-size:1.4rem}
+
+  /* Team profile */
+  .tp-hero{padding:22px 18px 18px}
+  .tp-name{font-size:1.8rem}
+  .tp-stats{gap:8px}
+  .tp-st{min-width:68px;padding:8px 9px}
+  .tp-st-v{font-size:1.25rem}
+
+  /* Bracket — horizontal scroll already, tighten */
+  .pbcol{padding:0 16px}
+  .pbseries{width:200px}
+
+  /* Standings — hide less-critical columns on small screens */
+  .standings-table th:nth-child(9),.standings-table td:nth-child(9),
+  .standings-table th:nth-child(10),.standings-table td:nth-child(10),
+  .standings-table th:nth-child(12),.standings-table td:nth-child(12),
+  .standings-table th:nth-child(13),.standings-table td:nth-child(13){display:none}
+  .standings-table th,.standings-table td{padding:7px 6px;font-size:.78rem}
+
+  /* Hero cards single column already; tighten featured */
+  .featured-strip{grid-template-columns:1fr 1fr;gap:8px}
+  .fstat-val{font-size:1.4rem}
+
+  /* Larger touch targets */
+  .tb,.nb,button{min-height:40px}
+  .team-clickable{padding:2px 0}
+}
+@media(max-width:420px){
+  .featured-strip{grid-template-columns:1fr 1fr}
+  .spotlight-stats{flex-wrap:wrap}
+  .pp-hero-stats{flex-wrap:wrap}
+  .pp-hs{min-width:calc(33% - 6px)}
+}
+
+/* ═══ FEATURED / NEXT MATCH ═══ */
+.fmatch{position:relative;border-radius:18px;overflow:hidden;padding:24px 26px;margin-bottom:20px;border:1px solid var(--border2);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.fmatch:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.fmatch::before{content:'';position:absolute;inset:0;background:var(--fm-grad);opacity:.14;z-index:0}
+.fmatch>*{position:relative;z-index:1}
+.fmatch-label{display:inline-flex;align-items:center;gap:7px;font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-family:var(--fm);font-weight:700;margin-bottom:16px}
+.fmatch-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
+.fmatch-team{text-align:center}
+.fmatch-tname{font-family:var(--fh);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.fmatch-vs{text-align:center}
+.fmatch-score{font-family:var(--fs);font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.fmatch-cd{font-family:var(--fs);font-size:1.5rem;font-weight:800;color:var(--acc);line-height:1}
+.fmatch-cd-lbl{font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-family:var(--fm);margin-top:4px}
+.fmatch-meta{text-align:center;font-size:.72rem;color:var(--mut);font-family:var(--fm);margin-top:14px}
+
+/* ═══ COMMAND PALETTE (Cmd+K) ═══ */
+#cmdk-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:1500;align-items:flex-start;justify-content:center;padding:14vh 16px 16px}
+.cmdk-box{background:var(--card);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:560px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:cmdkIn .2s ease}
+@keyframes cmdkIn{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+#cmdk-input{width:100%;border:none;background:transparent;color:var(--text);font-family:var(--fh);font-size:1.15rem;padding:18px 22px;outline:none;border-bottom:1px solid var(--border)}
+#cmdk-input::placeholder{color:var(--mut)}
+#cmdk-results{max-height:50vh;overflow-y:auto}
+.cmdk-item{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;border-left:3px solid transparent;transition:background .12s}
+.cmdk-item.active,.cmdk-item:hover{background:rgba(255,255,255,.05);border-left-color:var(--acc)}
+.cmdk-item-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.cmdk-item-name{font-weight:600;font-size:.9rem}
+.cmdk-item-sub{font-size:.7rem;color:var(--mut);font-family:var(--fm)}
+.cmdk-item-tag{margin-left:auto;font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-family:var(--fm)}
+.cmdk-hint{padding:10px 20px;font-size:.6875rem;color:var(--mut);font-family:var(--fm);border-top:1px solid var(--border);text-align:center}
+.cmdk-empty{padding:30px 20px;text-align:center;color:var(--mut);font-size:.85rem}
+/* Search trigger button in header */
+.cmdk-trigger{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border2);color:var(--mut);padding:8px 12px;border-radius:9px;cursor:pointer;font-family:var(--fm);font-size:.78rem;transition:border-color .2s}
+.cmdk-trigger:hover{border-color:var(--acc)}
+.cmdk-trigger kbd{background:var(--border);border-radius:4px;padding:1px 6px;font-size:.6875rem;font-family:var(--fm)}
+@media(max-width:680px){.cmdk-trigger span.lbl{display:none}.cmdk-trigger kbd{display:none}}
+
+/* ═══ ANALYTICS DROPDOWN — theme-aware text ═══ */
+#analytics-dropdown .nb{color:var(--text) !important;border-bottom:1px solid var(--border) !important}
+#analytics-dropdown .nb:last-child{border-bottom:none !important}
+#analytics-dropdown .nb:hover{background:var(--card2) !important;color:var(--acc) !important}
+.adg-title{font-family:var(--fm);font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:10px 14px 4px;margin-top:2px}
+.adg-title:first-child{margin-top:0}
+.adg-item{width:100%;text-align:left;padding:9px 14px;border-radius:6px;font-size:.82rem;display:block}
+
+/* ═══ SCROLL REVEAL ═══ */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal.d1{transition-delay:.06s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.18s}
+
+/* ═══ TOAST NOTIFICATIONS ═══ */
+#toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 20px;font-family:var(--fh);font-size:.85rem;font-weight:600;color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;animation:toastIn .35s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(12px);pointer-events:auto}
+.toast.out{animation:toastOut .3s ease forwards}
+.toast-icon{font-size:1.1rem}
+@keyframes toastOut{to{opacity:0;transform:translateY(20px) scale(.9)}}
+
+/* ═══ MAGNETIC CARD TILT ═══ */
+.tilt{transition:transform .15s ease-out;transform-style:preserve-3d;will-change:transform}
+
+/* ═══ CONFETTI ═══ */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:2500;display:none}
+
+/* ═══ ENHANCED GLASSMORPHISM NAV ═══ */
+.hdr{backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+.nav{backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+
+/* ═══ SHIMMER on important numbers ═══ */
+@keyframes textShine{0%{background-position:200% center}100%{background-position:-200% center}}
+.shine{background:linear-gradient(90deg,currentColor 30%,rgba(255,255,255,.95) 50%,currentColor 70%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:textShine 3s linear infinite}
+
+/* ═══ RACE SLIDER ═══ */
+.race-range{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--race-pct,0%),var(--border2) var(--race-pct,0%));outline:none}
+.race-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer;box-shadow:0 2px 8px rgba(249,115,22,.5);transition:transform .15s}
+.race-range::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.race-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer;box-shadow:0 2px 8px rgba(249,115,22,.5)}
+#race-play:hover{transform:scale(1.08)}
+#race-play.playing{background:var(--red);box-shadow:0 4px 16px rgba(239,68,68,.4)}
+
+/* ═══ MVP HERO ═══ */
+.mvp-hero{position:relative;border-radius:var(--r-xl);overflow:hidden;padding:var(--sp-6);margin-bottom:var(--sp-6);border:1px solid rgba(251,191,36,.3);cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:var(--sh-md)}
+.mvp-hero:hover{box-shadow:var(--sh-lg)}
+.mvp-hero:hover{transform:translateY(-3px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.mvp-hero::before{content:'';position:absolute;inset:0;background:var(--mvph-grad);opacity:.95;z-index:0}
+.mvp-hero>*{position:relative;z-index:1}
+.mvp-hero-glow{position:absolute;right:-80px;top:-100px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.1);z-index:0;animation:mvpGlowPulse 4s ease-in-out infinite}
+@keyframes mvpGlowPulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.15);opacity:.8}}
+.mvp-hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-family:var(--fm);font-weight:700;background:rgba(255,255,255,.18);padding:6px 15px;border-radius:20px;backdrop-filter:blur(8px);margin-bottom:18px}
+.mvp-hero-body{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.mvp-hero-name{font-family:var(--fh);font-size:2.4rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.mvp-hero-team{font-size:.85rem;color:rgba(255,255,255,.85);font-family:var(--fm);margin-top:6px}
+.mvp-hero-stats{display:flex;gap:20px;flex-wrap:wrap}
+.mvp-hs{text-align:center}
+.mvp-hs .v{font-family:var(--fs);font-size:2.2rem;font-weight:800;color:#fff;line-height:1}
+.mvp-hs .l{font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);font-family:var(--fm);margin-top:4px}
+@media(max-width:680px){
+  .mvp-hero{padding:20px}
+  .mvp-hero-body{flex-direction:column;align-items:flex-start}
+  .mvp-hero-name{font-size:1.9rem}
+  .mvp-hero-stats{gap:16px;width:100%;justify-content:space-between}
+  .mvp-hs .v{font-size:1.7rem}
+}
+
+/* ═══ SEARCH PANEL ═══ */
+.search-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:20px}
+.search-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search-input-wrap{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:11px 14px;transition:border-color .2s}
+.search-input-wrap:focus-within{border-color:var(--acc)}
+.search-input-wrap input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--fh);font-size:.95rem}
+.search-input-wrap input::placeholder{color:var(--mut)}
+.search-top select{background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:11px 14px;color:var(--text);font-family:var(--fm);font-size:.82rem;cursor:pointer;min-width:140px}
+.search-count{font-family:var(--fm);font-size:.78rem;color:var(--acc);font-weight:600;white-space:nowrap}
+.search-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.sf-item{display:flex;flex-direction:column;gap:4px}
+.sf-item label{font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-family:var(--fm)}
+.sf-item input{width:80px;background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-family:var(--fs);font-size:.82rem;outline:none;transition:border-color .2s}
+.sf-item input:focus{border-color:var(--acc)}
+.sf-reset{background:transparent;border:1px solid var(--border2);border-radius:8px;padding:8px 14px;color:var(--mut);font-family:var(--fh);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .18s;height:fit-content}
+.sf-reset:hover{border-color:var(--red);color:var(--red)}
+
+/* Search result cards */
+.scard-photo{width:42px;height:42px;border-radius:11px;object-fit:cover;object-position:top center;flex-shrink:0;border:1px solid var(--border2);background:var(--card2)}
+.scard-photo-fb{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:.9rem;flex-shrink:0}
+.srch-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.scard:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.scard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc-c,var(--acc))}
+.scard-rank{position:absolute;top:10px;right:14px;font-family:var(--fh);font-size:1.4rem;font-weight:800;color:var(--border2)}
+.scard-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.scard-name{font-weight:700;font-size:.95rem}
+.scard-team{font-size:.7rem;font-family:var(--fm);margin-top:1px}
+.scard-stats{display:flex;gap:16px}
+.scard-st{text-align:center}
+.scard-st .v{font-family:var(--fs);font-size:1.1rem;font-weight:800;line-height:1}
+.scard-st .l{font-size:.6875rem;color:var(--mut);font-family:var(--fm);letter-spacing:.06em;margin-top:2px}
+@media(max-width:560px){.srch-results{grid-template-columns:1fr}}
+
+/* ═══ RECORD ROW AVATARS ═══ */
+.rec-avatar{width:36px;height:40px;border-radius:var(--r-sm);object-fit:cover;object-position:top center;flex-shrink:0;border:1px solid var(--border2);background:var(--card2)}
+.rec-avatar-fb{width:34px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:.72rem;flex-shrink:0}
+
+/* ═══ TEAM HEADER LOGO ═══ */
+.team-hdr-logo{width:58px;height:58px;background:var(--card2);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:7px;flex-shrink:0;border:1px solid var(--border2)}
+
+/* ═══ ROUND CARD GENERATOR ═══ */
+#roundcard-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1300;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:14px;overflow-y:auto}
+.rc-modal{display:flex;flex-direction:column;gap:14px;align-items:center;max-width:100%;padding:20px 0}
+.rc-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.rc-format-toggle{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:4px}
+.rc-fmt{background:transparent;border:none;color:var(--mut);font-family:var(--fh);font-size:.8rem;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .18s}
+.rc-fmt.active{background:var(--acc);color:#fff}
+#rc-round-sel{background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:9px 14px;color:var(--text);font-family:var(--fm);font-size:.82rem;cursor:pointer}
+.rc-canvas-wrap{border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);max-height:70vh}
+#rc-canvas{display:block;max-width:100%;max-height:70vh;height:auto;width:auto}
+.rc-actions{display:flex;gap:10px}
+
+/* ═══ SOCIAL TAB ═══ */
+.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.social-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden}
+.social-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4);border-color:var(--border2)}
+.social-card-icon{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.social-card-title{font-family:var(--fh);font-size:1.3rem;font-weight:800;margin-bottom:8px}
+.social-card-desc{font-size:.82rem;color:var(--sub);line-height:1.5;margin-bottom:16px}
+.social-card-cta{font-family:var(--fh);font-size:.85rem;font-weight:700;color:var(--acc)}
+
+/* ═══ MOBILE 'VEČ' SHEET ═══ */
+#mobile-more{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;backdrop-filter:blur(4px);align-items:flex-end}
+#mobile-more.open{display:flex;animation:mmFade .2s ease}
+@keyframes mmFade{from{opacity:0}to{opacity:1}}
+.mm-sheet{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto;animation:mmSlide .28s cubic-bezier(.2,.8,.2,1);border-top:1px solid var(--border2)}
+@keyframes mmSlide{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mm-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:6px auto 16px}
+.mm-title{font-family:var(--fh);font-size:1.1rem;font-weight:800;margin-bottom:16px;text-align:center}
+.mm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mm-item{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-family:var(--fh);font-size:.74rem;font-weight:600;color:var(--text);transition:transform .15s,background .15s}
+.mm-item:active{transform:scale(.94);background:var(--card)}
+.mm-ic{font-size:1.6rem;line-height:1}
+
+/* ═══════════════════════════════════════════════════
+   MOBILNA IZKUŠNJA — app-like polish (≤768px)
+   ═══════════════════════════════════════════════════ */
+@media(max-width:768px){
+  /* Tappable: vsi gumbi/povezave min 44px touch target */
+  button, .nb, select, .std-team-name, .team-clickable{min-height:auto}
+
+  /* Tabele — gladko horizontalno drsenje + namig */
+  .standings-table{font-size:.8rem}
+  .standings-table th, .standings-table td{padding:8px 6px}
+  table{ -webkit-overflow-scrolling:touch }
+  /* Scroll wrapper okoli tabel dobi subtle namig sence na robovih */
+  .std-team-name{font-size:.82rem}
+
+  /* Section headings malo manjši */
+  .sec-head{font-size:1rem!important;margin:14px 0 10px!important;letter-spacing:.02em}
+  .sec-head::before{height:15px}
+
+  /* Kontrole/filtri kompaktnejši: selekti fluidni, ne 200px fiksno */
+  .ctrls{gap:8px;margin-bottom:14px}
+  .ctrls select{width:auto!important;flex:1 1 140px;min-width:0;font-size:.82rem}
+  #tab-lestvica .ctrls #standings-sort{flex:1 1 100%}
+  #tab-lestvica .ctrls span{flex:0 0 auto}
+
+  /* Profil/kartice: polno širino, manj paddinga */
+  .pp-hero{padding:18px 16px}
+  .pp-hero-name{font-size:1.5rem}
+  .pp-hero-signature .sv{font-size:2.8rem}
+
+  /* Modali (share, round card, match overlay) — skoraj polni zaslon */
+  .rc-modal{max-width:96vw}
+  .rc-canvas-wrap{max-height:60vh}
+
+  /* Match overlay polni zaslon na mobilnem */
+  .mo-hero-tname{font-size:1rem}
+  .mo-hero-score{font-size:3rem}
+
+  /* Iskanje filtri — wrap lepo */
+  .search-filters{gap:8px}
+  .sf-item input{width:64px}
+
+  /* Hero kartice (top 3) — ena na vrstico */
+  .hero-cards{grid-template-columns:1fr !important}
+
+  /* MVP hero stat boxes ne prelivajo */
+  .mvp-hero-name{font-size:1.6rem}
+
+  /* Social kartice ena na vrstico za lažji tap */
+  .social-grid{grid-template-columns:1fr}
+
+  /* Lestvica race — manjši slider gumbi */
+  .rc-fmt{padding:7px 10px;font-size:.74rem}
+
+  /* Trend graf gumbi tappable */
+  #trend-chart-wrap button{padding:7px 12px;font-size:.76rem}
+
+  /* H2H selektorja polna širina */
+  #h2h-a, #h2h-b{flex:1;min-width:0;font-size:.82rem}
+
+  /* Manj agresivni tilt na mobilnem (brez 3D) */
+  .tilt{transform:none !important}
+}
+
+/* Zelo majhni zasloni (≤400px) */
+@media(max-width:400px){
+  .mbn-lbl{font-size:.6875rem}
+  .mbn-icon{font-size:1.1rem}
+  .hero-title{font-size:2.2rem}
+  .mm-grid{grid-template-columns:repeat(2,1fr)}
+  .standings-table{font-size:.74rem}
+}
+
+/* Tap highlight cleanup — brez modre tap barve, ima svoj :active */
+*{-webkit-tap-highlight-color:transparent}
+
+/* Match/share overlay — polni zaslon na mobilnem */
+@media(max-width:768px){
+  #match-overlay{padding:0;align-items:stretch}
+  #match-overlay > div{max-height:100vh;border-radius:0 !important;width:100%}
+}
+
+/* iOS: prepreči auto-zoom ob fokusu inputa (font mora biti ≥16px) */
+@media(max-width:768px){
+  input, select, textarea{font-size:16px !important}
+  .search-input-wrap input{font-size:16px !important}
+  .sf-item input{font-size:16px !important}
+  #srch-team, #h2h-a, #h2h-b, #rc-round-sel{font-size:16px !important}
+}
+
+@media(max-width:480px){#pwa-install .pwa-lbl{display:none}}
+
+/* ═══ MOBILNE TABELE — pokaži samo ključne stolpce ═══ */
+@media(max-width:768px){
+  /* Vsi table-wrapper kontejnerji: dovoli scroll a z momentum + lepši rob */
+  [style*="overflow-x"]{ -webkit-overflow-scrolling:touch; scrollbar-width:none }
+  [style*="overflow-x"]::-webkit-scrollbar{ height:0 }
+  /* Splošno: tabele kompaktnejše */
+  table{font-size:.82rem}
+  th,td{padding:8px 6px}
+  .col-mob-hide{display:none !important}
+  .grp-hdr-row{display:none !important}
+  /* Glavna tabela igralcev — brez horizontalnega scrolla, polepša */
+  #st{font-size:.8rem;width:100%}
+  #st th, #st td{padding:8px 3px}
+  #st .pname-link{font-size:.82rem;font-weight:600}
+  /* prva celica (ime+letnica+graf) naj ne bo preširoka */
+  #st td:first-child, #st th:first-child{padding-left:8px}
+  #st .pl-born{display:none}
+  /* Lestvica na mobilnem: pokaži samo bistvene stolpce (M, ekipa, T, Z, P, TČ).
+     Sekundarne (GB, Z%, TOČ+/-, dom/gost, forma) skrij — ime ekipe ni več odrezano. */
+  .standings-table .col-sec, .standings-table .col-form{display:none}
+  .standings-table{font-size:.8rem;width:100%;table-layout:fixed}
+  .standings-table .std-team-name{white-space:normal;overflow:visible;text-overflow:clip;font-size:.78rem;line-height:1.15}
+  .standings-table th, .standings-table td{padding:9px 2px;text-align:center}
+  /* širine: M ozek, EKIPA dobi preostanek, T/Z/P/TČ ozki */
+  .standings-table th:nth-child(1), .standings-table td:nth-child(1){width:34px}
+  .standings-table th:nth-child(2), .standings-table td:nth-child(2){width:auto;text-align:left;padding-left:6px}
+  .standings-table th:nth-child(3), .standings-table td:nth-child(3),
+  .standings-table th:nth-child(4), .standings-table td:nth-child(4),
+  .standings-table th:nth-child(5), .standings-table td:nth-child(5),
+  .standings-table th:nth-child(6), .standings-table td:nth-child(6){width:30px}
+  .standings-table .std-team-cell{gap:6px}
+  .standings-table .std-team-cell img{width:22px!important;height:22px!important;flex-shrink:0}
+  /* Scroll-namig: senca na desnem robu drsečih kontejnerjev, da je jasno,
+     da je vodoravno še vsebina (tabela ekip ipd.) */
+  .tw, [style*="overflow-x"]{
+    background-image:linear-gradient(to right, transparent, transparent),
+      linear-gradient(to right, rgba(0,0,0,.45), transparent 80%);
+    background-position:right center;
+    background-repeat:no-repeat;
+    background-size:32px 100%;
+    background-attachment:local;
+  }
+}
+
+/* Hero league cards — bolj prefinjeni hover */
+.hero-card{transition:transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s !important}
+.hero-card:hover{transform:translateY(-6px) !important;box-shadow:0 20px 48px -16px rgba(0,0,0,.5) !important}
+
+/* ═══ MIKRO-INTERAKCIJE — celotna stran deluje bolj živo ═══ */
+/* Mehkejši prehodi na klikabilnih elementih */
+.std-team-name, .pname-link, .team-clickable{transition:color .15s, opacity .15s}
+.std-team-name:hover, .pname-link:hover{opacity:.75}
+/* Kartice v zavihkih dobijo subtilen dvig */
+.rec-card:hover, .mvp-card:hover{transform:translateY(-2px)}
+/* Gumbi v navigaciji */
+.nb{transition:background .15s, color .15s, transform .1s}
+.nb:active{transform:scale(.97)}
+
+/* ═══════════════════════════════════════════════════
+   TABELE — sticky header, boljši hover, premium občutek
+   ═══════════════════════════════════════════════════ */
+.standings-table thead th{position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+.standings-table tbody tr{transition:background .14s ease}
+.standings-table tbody tr:hover{background:var(--card2)}
+/* Subtilna leva poudarjena črta ob hover vrstice */
+.standings-table tbody tr{position:relative}
+.standings-table tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+/* Glavna tabela igralcev — isto */
+#st thead th{position:sticky;top:0;z-index:5}
+#st tbody tr{transition:background .14s ease}
+
+/* ═══════════════════════════════════════════════════
+   KARTICE — sloji globine (depth) z mehkimi sencami
+   ═══════════════════════════════════════════════════ */
+.rec-card, .mvp-card, .hero-card{
+  box-shadow:var(--sh-md);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s, border-color .2s;
+}
+.rec-card:hover, .mvp-card:hover{box-shadow:var(--sh-lg)}
+
+/* Subtilen gradient overlay na vrhu kartic (premium light) */
+.mvp-card{position:relative;overflow:hidden}
+.mvp-card::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);pointer-events:none}
+
+/* ═══════════════════════════════════════════════════
+   SCROLLBAR — tanjši, eleganten (desktop)
+   ═══════════════════════════════════════════════════ */
+@media(min-width:769px){
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--mut)}
+}
+
+/* ═══════════════════════════════════════════════════
+   FOKUS STANJA — dostopnost + polish
+   ═══════════════════════════════════════════════════ */
+button:focus-visible, select:focus-visible, input:focus-visible{
+  outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r-sm);
+}
+
+/* ═══ HEADER — čisti ikonski gumbi (ujema landing) ═══ */
+.hdr-icon-btn{
+  width:38px;height:38px;border-radius:var(--r-sm);
+  background:transparent;border:1px solid var(--border);
+  color:var(--sub);cursor:pointer;font-size:1rem;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s,color .2s,transform .1s;
+}
+.hdr-icon-btn:hover{background:var(--card);border-color:var(--border2);color:var(--text)}
+.hdr-icon-btn:active{transform:scale(.94)}
+.cmdk-trigger{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--mut);padding:8px 14px;border-radius:var(--r-sm);
+  cursor:pointer;font-family:var(--fm);font-size:var(--t-sm);
+  transition:background .2s,border-color .2s,color .2s;
+}
+.cmdk-trigger:hover{background:var(--card);border-color:var(--border2);color:var(--text)}
+.cmdk-trigger kbd{font-family:var(--fm);font-size:.6875rem;background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--mut)}
+.cmdk-trigger .lbl{font-weight:500}
+
+/* ═══════════════════════════════════════════════════
+   MIKRO-DETAJLI — polish ki loči dobro od odličnega
+   ═══════════════════════════════════════════════════ */
+/* Globalni smooth scroll */
+html{scroll-behavior:smooth}
+
+/* Vsi gumbi dobijo subtilen press feedback */
+button{transition:transform .1s ease, opacity .15s, background .2s, border-color .2s, color .2s}
+button:active{transform:scale(.97)}
+
+/* Klikabilna imena igralcev/ekip — enoten hover */
+.pname-link{cursor:pointer;transition:color .15s}
+.pname-link:hover{color:var(--acc)}
+.std-team-name{transition:color .15s}
+.std-team-name:hover{color:var(--acc);cursor:pointer}
+
+/* Toast — mehkejši vstop */
+.toast{animation:toastIn .35s cubic-bezier(.16,.84,.3,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Slike se nežno pojavijo ko se naložijo */
+img{transition:opacity .3s}
+
+/* Selekcija besedila v brand barvi */
+::selection{background:rgba(249,115,22,.3);color:var(--text)}
+
+/* Linki in interaktivni elementi — tap highlight off (mobilni) */
+*{-webkit-tap-highlight-color:transparent}
+
+/* Subtilen fokus ring (dostopnost brez grdega outline) */
+a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r-sm)}
+
+/* Disabled stanja */
+button:disabled,select:disabled{opacity:.4;cursor:not-allowed}
+
+/* Number count-up se ne sme tresti */
+[data-count]{font-variant-numeric:tabular-nums}
+
+/* ═══════════════════════════════════════════════════
+   SKELETON LOADERS — občutek hitrosti med nalaganjem
+   ═══════════════════════════════════════════════════ */
+.skel{
+  background:linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%);
+  background-size:200% 100%;
+  animation:skelShimmer 1.4s ease-in-out infinite;
+  border-radius:var(--r-sm);
+}
+@keyframes skelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-row{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--border)}
+.skel-circle{width:36px;height:36px;border-radius:50%;flex-shrink:0}
+.skel-line{height:12px;border-radius:6px}
+.skel-tab{padding:var(--sp-4)}
+
+/* ═══════════════════════════════════════════════════
+   TIPOGRAFSKA HIERARHIJA — dramatičen kontrast = premium
+   ═══════════════════════════════════════════════════ */
+/* Naslovi zavihkov dobijo več teže in zraka */
+.sec-head{
+  font-family:var(--fh);font-weight:800;
+  font-size:var(--t-lg);letter-spacing:-.02em;
+  margin-bottom:var(--sp-5);
+  display:flex;align-items:center;gap:var(--sp-3);
+  position:relative;padding-left:14px;
+}
+.sec-head::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:4px;height:1.1em;border-radius:2px;
+  background:var(--sh-c,var(--acc));
+}
+/* Velike številke (statistike) — tabularne, izrazite */
+.pp-hs-v{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ═══════════════════════════════════════════════════
+   PRAZNI PROSTOR — več zraka = dražji občutek
+   ═══════════════════════════════════════════════════ */
+@media(min-width:769px){
+  .content{padding:var(--sp-7) var(--sp-6)}
+}
+/* Kartice dobijo več notranjega prostora */
+.rec-card, .mvp-card{padding:var(--sp-5)}
+/* Razmik med sekcijami */
+.tab > * + .sec-head{margin-top:var(--sp-7)}
+/* Tabularne številke povsod kjer so podatki poravnani */
+td, .pp-hs-v{font-variant-numeric:tabular-nums}
+
+/* ═══════════════════════════════════════════════════
+   PRAZNA STANJA — z osebnostjo
+   ═══════════════════════════════════════════════════ */
+.empty{
+  text-align:center;padding:var(--sp-8) var(--sp-5);
+  color:var(--mut);font-family:var(--fm);font-size:var(--t-sm);
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);
+}
+
+
+/* Content tab fade - removed animation, was causing opacity:0 bug */
+/* 3x3 Državc */
+.t3-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.t3-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;transition:border-color .2s,box-shadow .2s}
+.t3-card:hover{border-color:var(--border2);box-shadow:var(--sh-md)}
+.t3-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.t3-powbar{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:14px}
+.t3-powbar>div{height:100%;border-radius:3px}
+.t3-players{display:flex;flex-direction:column;gap:8px}
+.t3-pl{display:flex;align-items:center;gap:10px}
+.t3-pl-img,.t3-pl-fb{width:34px;height:34px;border-radius:9px;flex-shrink:0;object-fit:cover}
+.t3-pl-fb{background:rgba(124,31,160,.18);color:#c084fc;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:.72rem}
+@media(max-width:768px){.t3-grid{grid-template-columns:1fr}}
+/* 3x3 izbirnik turnirjev */
+.t3-tourbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.t3-modebar{display:flex;gap:6px;margin-bottom:16px;background:var(--card2);padding:4px;border-radius:12px;width:fit-content}
+.t3-modebtn{background:transparent;border:none;border-radius:9px;padding:7px 16px;font-family:var(--fh);font-weight:600;font-size:.82rem;color:var(--sub);cursor:pointer;transition:all .15s}
+.t3-modebtn.active{background:linear-gradient(135deg,#510861,#7c1fa0);color:#fff}
+.t3-series{display:flex;flex-direction:column;gap:4px}
+.t3-srow{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.t3-srank{width:28px;text-align:center;font-family:var(--fh);font-weight:800;font-size:.95rem;color:var(--sub);flex-shrink:0}
+.t3-sbody{flex:1;min-width:0}
+.t3-sname{font-family:var(--fh);font-weight:600;font-size:.9rem;margin-bottom:5px}
+.t3-sbar{height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.t3-sbar-fill{height:100%;background:linear-gradient(90deg,#7c1fa0,#c084fc);border-radius:3px}
+.t3-spts{font-family:var(--fm);font-weight:700;font-size:1rem;color:#c084fc;flex-shrink:0;min-width:38px;text-align:right}
+.t3-tourbtn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-family:var(--fh);font-weight:600;font-size:.82rem;color:var(--sub);cursor:pointer;transition:all .15s}
+.t3-tourbtn:hover{border-color:var(--border2)}
+.t3-tourbtn.active{background:linear-gradient(135deg,#510861,#7c1fa0);color:#fff;border-color:transparent}
+/* 3x3 podij */
+.t3-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+.t3-pod-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 10px;text-align:center}
+/* 3x3 tekme */
+.t3-round-h{font-family:var(--fh);font-weight:700;font-size:.92rem;margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.t3-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;font-family:var(--fm);font-size:.82rem}
+.t3-game:nth-child(odd){background:rgba(255,255,255,.02)}
+.t3-game-team{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t3-game-score{font-family:var(--fs);font-weight:700;font-size:.92rem;color:#a855f7;white-space:nowrap;padding:0 4px}
+.t3-game-time{color:var(--mut);font-size:.78rem;font-weight:600}
+/* pregled dashboard */
+/* Pregled — JUNAK (hero) */
+.hero-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:0;margin-bottom:14px;cursor:pointer;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.hero-card:hover{transform:translateY(-3px);border-color:var(--hc);box-shadow:0 12px 40px -12px var(--hc)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--hc) 28%,transparent) 0%,transparent 55%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;font-family:var(--fm);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,transparent);padding:5px 12px;border-radius:20px}
+/* Postavitev "semafor": fotografija v svojem stolpcu, stiri stevilke pa
+   razporejene cez celo sirino. Prej so bile stisnjene na levi rob — merjeno
+   221px vsebine na 1366px kartice, torej ~55 % prazne sirine. */
+.hero-body{position:relative;display:grid;grid-template-columns:220px 1fr;min-height:228px}
+.hero-photo{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--hc),transparent 70%)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+/* Fotografije KZS imajo belo ozadje, zato jih ni mogoce "izrezati" — desni rob
+   zato zabrisemo v barvo kartice, da slika ne obvisi kot bel pravokotnik. */
+.hero-photo::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 52%,var(--card))}
+.hero-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-weight:800;font-size:3.4rem;color:#fff;opacity:.9}
+.hero-main{padding:22px 26px;display:flex;flex-direction:column;min-width:0}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.hero-info{min-width:0}
+.hero-name{font-family:var(--fh);font-weight:800;font-size:2.3rem;line-height:1.02;letter-spacing:-.035em;margin:11px 0 4px}
+.hero-meta{font-family:var(--fm);font-size:.82rem;color:var(--sub)}
+.hero-stats{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);padding-top:17px}
+.hero-stat{padding-left:20px;border-left:1px solid var(--border);min-width:0}
+.hero-stat:first-child{padding-left:0;border-left:none}
+.hs-v{display:block;font-family:var(--fs);font-weight:700;font-size:2.4rem;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hs-l{display:block;font-family:var(--fm);font-size:.6875rem;letter-spacing:.13em;color:var(--mut);text-transform:uppercase;font-weight:700;margin-top:6px}
+.hero-card-cta{flex-shrink:0;font-family:var(--fh);font-weight:700;font-size:.82rem;color:var(--hc);background:color-mix(in srgb,var(--hc) 12%,transparent);border:1px solid color-mix(in srgb,var(--hc) 25%,transparent);padding:9px 16px;border-radius:11px;white-space:nowrap;transition:background .2s}
+.hero-card:hover .hero-card-cta{background:color-mix(in srgb,var(--hc) 22%,transparent)}
+@media(max-width:860px){
+  /* Pod to sirino stolpec s fotografijo poje preveC prostora stevilkam. */
+  .hero-body{grid-template-columns:150px 1fr;min-height:0}
+  .hero-name{font-size:1.7rem}
+  .hs-v{font-size:1.8rem}
+}
+@media(max-width:640px){
+  /* Fotografija ostane v svojem stolpcu tudi na telefonu. Pas cez vso sirino
+     je bil slabsa resitev: portretna slika v nizkem in sirokem okvirju se
+     tako povecа, da od obraza ostane celo, znacka pa je izginila pod njo.
+     Stevilke gredo v mrezo 2x2. */
+  .hero-body{grid-template-columns:104px 1fr;min-height:0}
+  .hero-photo::after{background:linear-gradient(90deg,transparent 38%,var(--card))}
+  .hero-main{padding:15px 16px 16px 14px}
+  .hero-top{flex-direction:column;gap:11px;align-items:stretch}
+  .hero-name{font-size:1.45rem;margin:9px 0 3px}
+  .hero-meta{font-size:.76rem}
+  .hero-stats{grid-template-columns:repeat(2,1fr);gap:13px 0;margin-top:16px;padding-top:14px}
+  .hero-stat:nth-child(odd){padding-left:0;border-left:none}
+  .hero-stat:nth-child(even){padding-left:16px}
+  .hs-v{font-size:1.6rem}
+  .hero-card-cta{text-align:center}
+}
+.pregled-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pregled-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+.pregled-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc,var(--acc))}
+.pregled-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--sh-md)}
+.pregled-card-h{font-family:var(--fm);font-size:.6875rem;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;margin-bottom:14px;font-weight:700}
+@media(max-width:768px){.pregled-grid{grid-template-columns:1fr}}
+/* Pregled — sekcijski naslovi */
+.pregled-sec-h{font-family:var(--fh);font-weight:800;font-size:1.05rem;margin:28px 0 14px;letter-spacing:-.01em}
+/* Pregled — statistični poudarki */
+.pregled-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pregled-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
+.pregled-stat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc)}
+.pregled-stat:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--sh-md)}
+.pstat-top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.pstat-ic{font-size:.9rem}
+.pstat-lab{font-family:var(--fm);font-size:.6875rem;letter-spacing:.04em;color:var(--mut);text-transform:uppercase;font-weight:700}
+.pstat-val{font-family:var(--fs);font-weight:800;font-size:1.7rem;line-height:1}
+.pstat-pl{display:flex;align-items:center;gap:10px;margin-top:12px}
+/* 30x34 je ikona, ne obraz. Pri sportu so obrazi izdelek — v repozitoriju je
+   cez 500 fotografij, ki so bile prikazane kot pikice. */
+.pstat-img,.pstat-fb{width:46px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.pstat-fb{display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:.95rem}
+.pstat-name{font-family:var(--fh);font-weight:600;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Polno ime na siroko, skrajsano ("S. Knezevic") na ozkih zaslonih —
+   preklop je v mobilnem bloku na koncu stylesheeta. */
+.nm-short{display:none}
+/* Pregled — zadnji rezultati */
+.pregled-res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pregled-res{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:13px 15px;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
+.pregled-res:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--sh-md)}
+.pres-date{font-family:var(--fm);font-size:.6875rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;font-weight:700}
+.pres-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+.pres-tn{flex:1;font-family:var(--fh);font-size:.84rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pres-sc{font-family:var(--fs);font-weight:800;font-size:.95rem}
+@media(max-width:900px){.pregled-stat-grid{grid-template-columns:repeat(2,1fr)}.pregled-res-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.pregled-res-grid{grid-template-columns:1fr}}
+/* napoved kartice */
+.napoved-card{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+.napoved-card:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:var(--sh-md)}
+.power-card{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+.power-card:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:var(--sh-md)}
+/* bElo "kako deluje" razširljiva sekcija */
+.belo-how{margin-bottom:20px;border:1px solid var(--border);border-radius:12px;background:rgba(251,191,36,.04);overflow:hidden}
+.belo-how summary{cursor:pointer;padding:12px 16px;font-family:var(--fh);font-weight:600;font-size:.82rem;color:#fbbf24;list-style:none;user-select:none;transition:background .15s}
+.belo-how summary::-webkit-details-marker{display:none}
+.belo-how summary:hover{background:rgba(251,191,36,.08)}
+.belo-how[open] summary{border-bottom:1px solid var(--border)}
+.belo-how-body{padding:14px 16px;font-size:.8rem;line-height:1.6;color:var(--sub);font-family:var(--fm)}
+.belo-how-body p{margin:0 0 10px}
+.belo-how-body p:last-child{margin-bottom:0}
+.belo-how-body b,.belo-how-body strong{color:var(--text)}
+/* bElo podij + bari */
+.belo-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin-bottom:28px}
+.belo-pod-card{position:relative;border-radius:16px;padding:18px 14px 16px;text-align:center;cursor:pointer;border:1px solid var(--border);background:var(--card);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;overflow:hidden}
+.belo-pod-card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
+.belo-pod-card::before{content:'';position:absolute;inset:0;background:var(--pod-grad);opacity:.13;pointer-events:none}
+.belo-pod-card.gold{border-color:rgba(251,191,36,.55)}
+.belo-pod-rank{font-family:var(--fh);font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--mut);margin-bottom:8px}
+.belo-pod-card.gold .belo-pod-rank{color:#fbbf24}
+.belo-pod-photo{width:64px;height:72px;border-radius:12px;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid var(--pod-c)}
+.belo-pod-photo-fb{width:64px;height:72px;border-radius:12px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:1.4rem;border:2px solid var(--pod-c)}
+.belo-pod-name{font-family:var(--fh);font-weight:700;font-size:.86rem;line-height:1.2;margin-bottom:4px;position:relative;z-index:1}
+.belo-pod-team{font-size:.6875rem;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:10px;position:relative;z-index:1}
+.belo-pod-val{font-family:var(--fs);font-weight:800;font-size:1.6rem;color:var(--pod-c);position:relative;z-index:1;line-height:1}
+.belo-pod-card.gold .belo-pod-val{font-size:1.9rem}
+.belo-bar-cell{position:relative;min-width:130px}
+.belo-bar-track{height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:3px}
+.belo-bar-fill{height:100%;border-radius:3px}
+.belo-tier{display:inline-block;font-size:.6875rem;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;font-family:var(--fm);vertical-align:middle}
+@media(max-width:560px){.belo-podium{grid-template-columns:1fr;gap:8px}.belo-pod-card{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px}.belo-pod-photo,.belo-pod-photo-fb{margin:0;width:48px;height:54px}.belo-pod-card.gold .belo-pod-val,.belo-pod-card .belo-pod-val{font-size:1.4rem;margin-left:auto}.belo-pod-name{margin-bottom:2px}.belo-pod-team{margin-bottom:0}
+/* Power podij ostane 3 kompaktne vertikalne kartice v vrsti */
+.power-podium{grid-template-columns:1fr 1.1fr 1fr;gap:6px}
+.power-podium .belo-pod-card{display:block;text-align:center;padding:12px 6px 10px}
+.power-podium .belo-pod-val{font-size:1.4rem!important;margin-left:0!important}
+.power-podium .belo-pod-card.gold .belo-pod-val{font-size:1.6rem!important}
+.power-podium .belo-pod-name{font-size:.74rem;margin-bottom:2px}
+.power-podium .belo-pod-rank{font-size:.6875rem}
+.power-podium .belo-pod-team{justify-content:center;margin-bottom:6px;font-size:.6875rem}}
+
+/* ===== MLADI (scouting) ===== */
+#tab-mladi{padding:20px}
+.ml-hero{text-align:center;margin-bottom:24px}
+.ml-hero h2{font-family:var(--fh);font-size:1.8rem;font-weight:700;margin:0 0 6px;background:linear-gradient(135deg,var(--teal),var(--teal2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ml-hero p{color:var(--sub);font-size:.85rem;margin:0;max-width:560px;margin-inline:auto;line-height:1.5}
+.ml-ctrls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+.ml-ctrls select{background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;font-family:var(--fm);font-size:.82rem;cursor:pointer;flex:1 1 140px;max-width:220px}
+.ml-seg{display:inline-flex;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:2px}
+.ml-seg button{background:none;border:none;color:var(--sub);font-family:var(--fm);font-size:.78rem;font-weight:600;padding:7px 16px;border-radius:9px;cursor:pointer;transition:all .15s}
+.ml-seg button.active{background:var(--teal);color:#04201d}
+.ml-cat-seg{padding:4px}
+.ml-cat-seg button{font-size:.9rem;font-weight:700;padding:9px 22px;font-family:var(--fh)}
+.ml-cat-seg button.active{background:linear-gradient(135deg,var(--teal),var(--teal2))}
+.ml-country-seg button{font-size:.92rem;font-weight:700;padding:9px 20px;font-family:var(--fh)}
+.ml-country-seg button.active{background:var(--text);color:var(--bg)}
+.ml-hr-seg button.active{background:linear-gradient(135deg,#e11d2a,#ff6b6b)!important;color:#fff}
+.ml-metric-seg button.active{background:rgba(225,29,42,.18);color:#ff6b6b}
+.ml-hr-prospect::before{background:linear-gradient(90deg,var(--pc,#e11d2a),var(--pc,#ff6b6b))!important}
+.ml-hr-prospect:hover{border-color:var(--pc,#e11d2a)!important}
+.ml-hr-prospect .ml-pstat b{color:var(--pc,#ff6b6b)!important}
+.ml-hr-badge{color:#fff!important}
+.ml-hr-kind{display:inline-block;background:rgba(225,29,42,.15);color:#ff6b6b;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:6px}
+.ml-trend-wrap{margin:4px 0 8px;padding:10px 12px;background:var(--card2);border-radius:var(--r-md);border:1px solid var(--border)}
+.ml-trend-svg{width:100%;height:90px;display:block}
+.ml-trend-lbl{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--mut);font-family:var(--fs);margin-top:4px}
+.ml-radar-wrap{display:flex;justify-content:center;margin:4px 0 10px;padding:8px;background:var(--card2);border-radius:var(--r-md);border:1px solid var(--border)}
+.ml-radar-svg{width:220px;height:200px;max-width:100%}
+.ml-filter-row{display:flex;gap:8px;align-items:center}
+.ml-search{flex:1;min-width:0;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px;color:var(--fg);font-size:.85rem;font-family:var(--ff)}
+.ml-search:focus{outline:none;border-color:var(--mut)}
+.ml-filter-row select{flex:0 0 auto;max-width:46%}
+.ml-mingp-row{display:flex;gap:10px;align-items:center}
+.ml-mingp-lbl{font-size:.78rem;color:var(--sub);white-space:nowrap;font-family:var(--fs)}
+.ml-mingp-lbl b{color:var(--fg)}
+.ml-mingp-slider{flex:1;height:4px;cursor:pointer}
+.ml-filter-info{margin-top:-2px}
+.ml-star-btn{background:none;border:none;font-size:1.6rem;color:var(--mut);cursor:pointer;padding:0 4px;line-height:1;transition:color .15s,transform .15s}
+.ml-star-btn.on{color:#f5c518}
+.ml-star-btn:active{transform:scale(1.2)}
+.ml-prof-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ml-sl-tab-btn{position:relative;display:inline-flex;align-items:center;gap:3px}
+.ml-sl-count{background:#f5c518;color:#1a1a1a;font-size:.6875rem;font-weight:800;border-radius:10px;padding:1px 5px;min-width:14px;text-align:center}
+.ml-sl-bar{display:flex;gap:8px;align-items:center;margin:4px 0 8px;flex-wrap:wrap}
+.ml-sl-tab{background:var(--card2);border:1px solid var(--border);color:var(--fg);font-weight:700;padding:7px 14px;border-radius:var(--r-md);font-size:.82rem}
+.ml-sl-tab.active{border-color:#f5c518;color:#f5c518}
+.ml-sl-compare-btn{background:var(--card2);border:1px solid var(--border);color:var(--fg);font-weight:700;padding:7px 14px;border-radius:var(--r-md);cursor:pointer;font-size:.82rem;font-family:var(--ff)}
+.ml-sl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ml-sl-card{position:relative;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;cursor:pointer;transition:transform .12s}
+.ml-sl-card:active{transform:scale(.98)}
+.ml-sl-missing{opacity:.5;border-left-color:var(--mut)}
+.ml-sl-flag{font-size:.6875rem;color:var(--sub);font-weight:700;margin-bottom:3px;font-family:var(--fs)}
+.ml-sl-x{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--mut);font-size:.85rem;cursor:pointer;padding:2px 5px;border-radius:6px}
+.ml-sl-x:hover{color:#ff6b6b;background:rgba(255,107,107,.1)}
+.ml-sl-stats{display:flex;gap:8px;margin-top:6px;font-size:.72rem;color:var(--sub);flex-wrap:wrap;font-family:var(--fs)}
+.ml-cmp-pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ml-cmp-pick{width:100%;font-size:.78rem;padding:7px 8px}
+.ml-cmp-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ml-cmp-player{flex:1;min-width:0;border-bottom:2px solid var(--pc);padding-bottom:6px}
+.ml-cmp-pname{font-weight:800;font-size:.92rem;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-cmp-pteam{font-size:.6875rem;color:var(--sub);font-family:var(--fs)}
+.ml-cmp-vs{font-size:.7rem;font-weight:800;color:var(--mut);flex:0 0 auto}
+.ml-cmp-table{width:100%;border-collapse:collapse}
+.ml-cmp-table td{padding:8px 6px;border-bottom:1px solid var(--border);font-size:.88rem}
+.ml-cmp-a{text-align:left;width:32%;color:var(--sub);font-weight:600;font-family:var(--fs)}
+.ml-cmp-b{text-align:right;width:32%;color:var(--sub);font-weight:600;font-family:var(--fs)}
+.ml-cmp-lbl{text-align:center;font-size:.72rem;color:var(--mut)}
+.ml-cmp-a.win,.ml-cmp-b.win{color:var(--fg);font-weight:800}
+.ml-cmp-a.win{color:#3bd6c6}
+.ml-cmp-b.win{color:#3bd6c6}
+.ml-c-born{text-align:center;font-size:.8rem;color:var(--sub);font-variant-numeric:tabular-nums}
+
+.ml-hr-seg,.ml-metric-seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.ml-hr-seg button,.ml-metric-seg button{white-space:nowrap;flex-shrink:0}
+@media(max-width:768px){
+  .ml-hr-seg,.ml-metric-seg{justify-content:flex-start}
+  .ml-metric-seg button{font-size:.72rem;padding:6px 11px}
+  .ml-hr-seg button{font-size:.82rem;padding:8px 14px}
+}
+.ml-rank-seg button{font-size:.74rem;padding:6px 14px}
+.ml-rank-seg button.active{background:var(--border2);color:var(--teal2)}
+.ml-section-title{font-family:var(--fh);font-size:1.05rem;font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.ml-section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.ml-note{color:var(--mut);font-size:.72rem;margin:-6px 0 14px;line-height:1.4}
+/* scouting kartice — mladi nad kategorijo */
+.ml-prospect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:8px}
+.ml-prospect{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border2);border-radius:var(--r-lg);padding:16px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.ml-prospect:hover{transform:translateY(-2px);border-color:var(--teal)}
+.ml-prospect::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.ml-prospect .ml-born-badge{position:absolute;top:14px;right:14px;background:var(--teal);color:#04201d;font-family:var(--fm);font-weight:700;font-size:.7rem;padding:3px 9px;border-radius:20px}
+.ml-prospect .ml-pname{font-family:var(--fh);font-size:1.05rem;font-weight:700;margin:0 0 2px;padding-right:50px}
+.ml-prospect .ml-pteam{color:var(--sub);font-size:.78rem;margin-bottom:12px}
+.ml-prospect .ml-pstat{display:flex;gap:14px;align-items:baseline}
+.ml-prospect .ml-pstat b{font-family:var(--fs);font-size:1.7rem;font-weight:700;color:var(--teal2);line-height:1}
+.ml-prospect .ml-pstat span{color:var(--mut);font-size:.6875rem;text-transform:uppercase;letter-spacing:.04em}
+.ml-prospect .ml-pz{margin-top:10px;font-size:.72rem;color:var(--green);font-family:var(--fm)}
+/* tabela izstopajočih */
+.ml-table-wrap{overflow-x:auto;border-radius:var(--r-md);border:1px solid var(--border)}
+table.ml-table{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:.82rem}
+table.ml-table th{background:var(--card2);color:var(--sub);font-weight:600;font-size:.6875rem;text-transform:uppercase;letter-spacing:.03em;padding:10px 8px;text-align:right;white-space:nowrap;position:sticky;top:0}
+table.ml-table th:nth-child(2){text-align:left}
+table.ml-table td{padding:9px 8px;text-align:right;border-top:1px solid var(--border);white-space:nowrap}
+table.ml-table td:nth-child(2){text-align:left}
+table.ml-table tbody tr{cursor:pointer;transition:background .12s}
+table.ml-table tbody tr:hover{background:rgba(20,184,166,.07)}
+.ml-rank{color:var(--mut);font-family:var(--fs);width:28px}
+.ml-pl-cell{display:flex;align-items:center;gap:8px}
+.ml-pl-name{font-weight:600;color:var(--text)}
+.ml-pl-team{color:var(--sub);font-size:.7rem}
+.ml-yr{font-family:var(--fs);font-size:.6875rem;padding:1px 6px;border-radius:5px;background:var(--border);color:var(--sub)}
+.ml-yr.young{background:rgba(20,184,166,.18);color:var(--teal2);font-weight:700}
+.ml-ppg{font-family:var(--fs);font-weight:700;color:var(--text);font-size:.95rem}
+.ml-zbadge{font-family:var(--fs);font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:6px}
+.ml-zbadge.hi{background:rgba(16,185,129,.16);color:#34d399}
+.ml-zbadge.mid{background:rgba(59,130,246,.14);color:#60a5fa}
+.ml-zbadge.lo{color:var(--mut)}
+.ml-star{color:var(--acc);font-weight:700;cursor:help}
+/* profil modal */
+#ml-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+#ml-modal .ml-modal-inner{background:var(--card);border:1px solid var(--border2);border-radius:var(--r-xl);max-width:560px;width:100%;padding:24px;position:relative}
+#ml-modal .ml-close{position:absolute;top:16px;right:16px;background:var(--card2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1}
+.ml-prof-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-right:40px}
+.ml-prof-head .ml-prof-name{font-family:var(--fh);font-size:1.4rem;font-weight:700;margin:0}
+.ml-prof-head .ml-prof-meta{color:var(--sub);font-size:.82rem;margin-top:2px}
+.ml-prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.ml-prof-stat{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;text-align:center}
+.ml-prof-stat b{display:block;font-family:var(--fs);font-size:1.5rem;font-weight:700;color:var(--teal2)}
+.ml-prof-stat span{color:var(--mut);font-size:.6875rem;text-transform:uppercase;letter-spacing:.04em}
+.ml-trend{margin-bottom:16px}
+.ml-trend svg{width:100%;height:120px;display:block}
+.ml-cmp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.8rem}
+.ml-cmp-row .ml-cmp-lbl{width:110px;color:var(--sub);flex-shrink:0}
+.ml-cmp-bar{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.ml-cmp-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.ml-cmp-row .ml-cmp-val{font-family:var(--fs);font-size:.78rem;color:var(--text);width:64px;text-align:right;flex-shrink:0}
+.ml-games{display:flex;flex-direction:column;margin-top:4px;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.ml-game-row{display:flex;align-items:center;gap:8px;font-size:.8rem;padding:8px 10px;border-top:1px solid var(--border)}
+.ml-game-row:first-child{border-top:none}
+.ml-game-row:nth-child(even){background:rgba(255,255,255,.018)}
+.ml-game-date{width:46px;flex-shrink:0;color:var(--mut);font-family:var(--fs);font-size:.72rem}
+.ml-game-wl{width:16px;flex-shrink:0;text-align:center;font-family:var(--fs);font-weight:700;font-size:.75rem;color:var(--mut)}
+.ml-game-wl.w{color:var(--green)}
+.ml-game-wl.l{color:var(--red)}
+.ml-game-opp{flex:1;min-width:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-game-score{flex-shrink:0;font-family:var(--fs);color:var(--sub);font-size:.74rem;width:56px;text-align:right}
+.ml-game-pts{flex-shrink:0;font-family:var(--fs);font-weight:700;color:var(--teal2);width:38px;text-align:right}
+.ml-game-pts small{font-size:.6875rem;color:var(--mut);font-weight:400;margin-left:1px}
+@media(max-width:768px){
+  .ml-game-row{font-size:.76rem;padding:7px 8px;gap:6px}
+  .ml-game-date{width:40px;font-size:.6875rem}
+  .ml-game-score{width:48px}
+}
+.ml-box-table{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:.8rem;margin-top:6px}
+.ml-box-table td{padding:6px 4px;border-top:1px solid var(--border)}
+.ml-box-table td:first-child{color:var(--sub)}
+.ml-box-table td:last-child{text-align:right;font-family:var(--fs);color:var(--text)}
+.ml-empty{text-align:center;color:var(--mut);padding:40px 20px;font-size:.85rem}
+@media(max-width:768px){
+  #tab-mladi{padding:14px}
+  .ml-hero h2{font-size:1.4rem}
+  .ml-section-title{font-size:.95rem}
+  table.ml-table{font-size:.74rem;table-layout:fixed;width:100%;box-sizing:border-box}
+  table.ml-table th,table.ml-table td{padding:8px 3px;box-sizing:border-box}
+  .ml-table-wrap{max-width:100%}
+  .ml-pl-name{font-size:.78rem}
+  table.ml-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+  .ml-pl-team{display:none}
+  .ml-c-gp,.ml-c-z{display:none}
+  table.ml-table th:nth-child(1),table.ml-table td:nth-child(1){width:22px}
+  table.ml-table th:nth-child(2),table.ml-table td:nth-child(2){width:140px}
+  table.ml-table th:nth-child(3),table.ml-table td:nth-child(3){width:42px}
+  table.ml-table th:nth-child(5),table.ml-table td:nth-child(5){width:42px}
+  table.ml-table th:nth-child(6),table.ml-table td:nth-child(6){width:56px}
+  .ml-yr{font-size:.6875rem;padding:1px 4px}
+  .ml-ppg{font-size:.88rem}
+  .ml-prof-stats{gap:6px}
+  .ml-prof-stat b{font-size:1.2rem}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GIBANJE — en sistem namesto kupa posameznih animacij.
+
+   Trajanja in krivulje so na enem mestu, da se vse giblje enako. Vzmet je
+   izracunana (dusena vzmet, zeta 0,72 -> 3,8 % preseganja) in zapisana kot
+   linear(); brskalnik brez podpore vzame obicajno krivuljo.
+
+   Kar je novo v brskalnikih 2024-25 in tu uporabljeno:
+     View Transitions   prehod med zavihki, zapiranje modalov, vstop v ligo
+     animation-timeline kartice se razkrijejo ob drsenju, brez JS
+     linear()           vzmet brez knjiznice
+   Vse je napredna izboljsava: kjer podpore ni, stran deluje kot prej.
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-spring:var(--ease-out);
+  --dur-hitro:.16s;--dur:.26s;--dur-pocasi:.42s;
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--ease-spring:linear(0, 0.031, 0.11, 0.216, 0.335, 0.455, 0.569, 0.672, 0.761, 0.836, 0.897, 0.944, 0.98, 1.005, 1.022, 1.032, 1.037, 1.038, 1.037, 1.034, 1.03, 1.025, 1.02, 1.016, 1.012, 1.009, 1.006, 1.004, 1)}
+}
+
+/* ── Modali: enoten vstop. Prej je imel vsak svojega, modal tekme nobenega. ── */
+.ov-anim{animation:ovIn var(--dur) var(--ease-out) both}
+.ov-anim > *{animation:panelIn var(--dur-pocasi) var(--ease-spring) both}
+@keyframes ovIn{from{opacity:0}}
+@keyframes panelIn{from{opacity:0;translate:0 18px;scale:.975}}
+@media(max-width:640px){
+  /* Na telefonu je modal cez cel zaslon — prihaja od spodaj kot list. */
+  @keyframes panelIn{from{opacity:0;translate:0 40px}}
+}
+/* Zapiranje: modal je ze skrit, View Transition odigra njegovo zadnjo sliko. */
+::view-transition-old(*.ovp){animation:panelOut .2s var(--ease-in) both}
+::view-transition-new(*.ovp){animation:none}
+@keyframes panelOut{to{opacity:0;translate:0 14px;scale:.98}}
+@media(max-width:640px){@keyframes panelOut{to{opacity:0;translate:0 48px}}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
+/* ── Zavihki: smer prehoda sledi vrstnemu redu v meniju ──
+   Glava in navigacija dobita ime le med prehodom zavihka. Stalno ime bi ju
+   pri zapiranju modala dvignilo nad temno ozadje modala. */
+html[data-vt^="tab"] .hdr{view-transition-name:vt-glava}
+html[data-vt^="tab"] .nav{view-transition-name:vt-nav}
+html[data-vt^="tab"] #mobile-nav{view-transition-name:vt-mnav}
+html[data-vt^="tab"]::view-transition-old(root){animation:vtVen .14s var(--ease-in) both}
+html[data-vt="tab-naprej"]::view-transition-new(root){animation:vtNotDesno .3s var(--ease-out) both}
+html[data-vt="tab-nazaj"]::view-transition-new(root){animation:vtNotLevo .3s var(--ease-out) both}
+@keyframes vtVen{to{opacity:0}}
+@keyframes vtNotDesno{from{opacity:0;translate:22px 0}}
+@keyframes vtNotLevo{from{opacity:0;translate:-22px 0}}
+/* Kjer prehod obstaja, ga ne podvajamo s starim vstopom zavihka. */
+@supports (view-transition-name:none){.tab.active{animation:none}}
+
+/* ── Vstop: izbira lige se odpre "skozi" vstopni zaslon ── */
+html[data-vt="vstop"] #hero-overlay{view-transition-name:vt-hero}
+html[data-vt="vstop"]::view-transition-old(vt-hero){animation:vtHeroVen .5s var(--ease-out) both}
+@keyframes vtHeroVen{to{opacity:0;scale:1.06;filter:blur(8px)}}
+html[data-vt="nalozeno"] #loading-overlay{view-transition-name:vt-nalaganje}
+html[data-vt="nalozeno"]::view-transition-old(vt-nalaganje){animation:vtVen .3s var(--ease-out) both}
+html[data-vt="nalozeno"]::view-transition-new(root){animation:vtGor .45s var(--ease-out) both}
+@keyframes vtGor{from{opacity:0;translate:0 14px}}
+
+/* ── Kartice se razkrijejo ob drsenju — samo CSS, brez opazovalcev v JS ──
+   :where() ima nicno specificnost, zato .stagger-in, kjer je, prevlada.
+   translate/scale namesto transform, da ostanejo obstojeci hover dvigi. */
+@keyframes vtRazkrij{from{opacity:0;translate:0 18px;scale:.985}}
+
+/* ── Spodnja navigacija na telefonu: ikona v "tabletki" ── */
+.mbn-icon .ic{width:22px;height:22px}
+.mm-ic .ic{width:26px;height:26px}
+.ic{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:768px){
+  .mbn-btn{transition:color var(--dur-hitro) ease,scale var(--dur-hitro) var(--ease-out)}
+  .mbn-btn:active{transform:none;scale:.92}
+  .mbn-icon{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:999px}
+  .mbn-icon::before{content:'';position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--acc) 18%,transparent);scale:.4 1;opacity:0;transition:scale .38s var(--ease-spring),opacity .18s ease}
+  .mbn-btn.active .mbn-icon::before{scale:1;opacity:1}
+  .mbn-icon .ic{position:relative}
+  .mbn-lbl{font-size:.6875rem}
+  .mbn-btn.active .mbn-lbl{font-weight:700}
+}
+/* Svetla tema: spodnja vrstica je imela trdo zapisano temno ozadje in bele
+   ikone, zato je ostala crna sredi svetle strani. */
+:root[data-theme="light"] #mobile-nav{background:rgba(255,255,255,.9);border-top-color:rgba(0,0,0,.08)}
+:root[data-theme="light"] .mbn-btn{color:rgba(15,15,30,.45)}
+:root[data-theme="light"] .mbn-btn.active{color:var(--acc)}
+#mobile-more.open .mm-item{animation:panelIn .4s var(--ease-spring) both;animation-delay:calc(var(--i,0) * 18ms + 60ms)}
+html[data-vt="list"] #mobile-more .mm-sheet{view-transition-name:vt-list}
+html[data-vt="list"]::view-transition-old(vt-list){animation:vtListDol .24s var(--ease-in) both}
+@keyframes vtListDol{to{translate:0 100%}}
+
+/* ── Nic ne sme biti sirse od zaslona ──
+   Ce je vsebina sirsa od telefona, brskalnik razsiri postavitev in fiksni
+   spodnji meni pade pod rob zaslona (izmerjeno: Primerjava 523 px na 375 px —
+   meni je izginil, stran se je premikala levo-desno). clip, ne hidden: hidden
+   bi naredil drsni vsebnik in pokvaril lepljivo glavo. Tabele imajo svoje
+   vodoravno drsenje (.tw) in jih to ne prizadene. */
+html,body{overflow-x:clip}
+select{max-width:100%;min-width:0}
+
+/* ── Berljivost ──
+   Najmanjsa velikost besedila je 11 px (.6875rem): prej je bilo 205 mest
+   med 8 in 10,9 px — na telefonu na soncu neberljivo. */
+
+/* ── Glava na telefonu se umakne ob drsenju navzdol ──
+   Glava (3 vrstice), trak in spodnji meni so skupaj zasedli tretjino zaslona.
+   Premik (translate), ne skrivanje: vsebina pod glavo se ne zamakne, zato ni
+   poskakovanja. Ob drsenju navzgor se vrne (kot v aplikacijah). */
+@media(max-width:640px){
+  .hdr{transition:translate .28s var(--ease-out)}
+  html.hdr-skrita .hdr{translate:0 -100%}
+}
+
+/* Glavna vrstica ima 11 gumbov; med 769 in 1100 px ji zmanjsamo razmike. */
+@media(min-width:769px) and (max-width:1100px){.nav-row .nb{padding:8px 10px}}
+/* Znacka s stevilom zivih tekem je absolutno v desnem kotu — rabi prostor. */
+#live-nav-btn{padding-right:24px!important}
+
+/* ── Meni Vec: skupine ── */
+.mm-sk{font-family:var(--fm);font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 2px 8px}
+.mm-title + .mm-sk{margin-top:4px}
+/* S skupinami so ploscice krajse seznamov — tri v vrsto tudi na ozkem telefonu
+   (prej dve, 20 velikih ploscic je pomenilo dolgo drsenje). */
+#mobile-more .mm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#mobile-more .mm-item{padding:12px 4px;gap:6px;text-align:center;line-height:1.2}
+#mobile-more .mm-ic .ic{width:22px;height:22px}
+.mm-osvezi,.adg-osvezi{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--sub);font-family:var(--fm);font-size:.78rem;cursor:pointer}
+.mm-osvezi{margin:20px auto 4px;padding:10px 14px}
+.mm-osvezi .ic,.adg-osvezi .ic{width:16px;height:16px}
+.adg-osvezi{width:100%;padding:9px 14px;margin-top:6px;border-top:1px solid var(--border)!important;border-radius:0}
+.adg-item{display:flex!important;align-items:center;gap:10px}
+.adg-item .ic{width:16px;height:16px;opacity:.7;flex-shrink:0}
+.hdr-icon-btn .ic{width:17px;height:17px;margin:auto}
+.live-pika{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:middle;animation:livePulse 1.6s ease infinite}
+
+/* ── Drobnarije, ki jih brskalniki znajo sele od nedavnega ── */
+h1,h2,h3,.sec-head,.mo-section-title{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* ══════════════════════════════════════════════════════════════════
+   ZMANJSANO GIBANJE — kdor ima to vklopljeno v sistemu (pogosto pri
+   migrenah in vrtoglavici), naj dobi mirno stran. Pri 30 animacijah
+   dve posamezni pravili nista bili dovolj, zato ustavimo vse naenkrat.
+   Prehodov ne izklopimo povsem, le skrajsamo — barva gumba ob dotiku
+   se mora se vedno spremeniti, sicer se zdi, da klik ni deloval.
+   ══════════════════════════════════════════════════════════════════ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    animation-delay:0s!important;
+    transition-duration:.08s!important;
+    scroll-behavior:auto!important}
+  .stagger-in,.drop-in{animation:none!important;opacity:1!important;transform:none!important}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MOBILNI PREPISI — namenoma NA KONCU sloga.
+   Prej je bil ta blok pri vrhu, zato so ga kasnejša pravila z enako
+   specifičnostjo tiho prepisala: .live-score{1.75rem} se je izrisal
+   kot 2.3rem, .live-team-name{.82rem} kot .92rem, preklopnik lig pa
+   je ostal odrezan. Na koncu velja, kar tu piše.
+   ══════════════════════════════════════════════════════════════════ */
+@media(max-width:640px){
+  /* GLAVA: naslov se ne krči (nowrap), .tgl pa ima overflow:hidden — na ozkem
+     zaslonu je zato preklopnik lig odrezal na "1 SK", 2./3. SKL in 3x3 pa so
+     bili povsem nevidni. Damo ga v svojo vrstico čez celo širino. */
+  .hdr{flex-wrap:wrap;padding:10px 14px;gap:8px 12px}
+  .hdr-title{font-size:1.05rem}
+  .hdr-right{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+  /* Specifičnost mora preseči obstoječi .hdr-right .tgl{flex:1} iz bloka
+     max-width:768px, ki je v datoteki KASNEJE in bi sicer zmagal — takrat
+     preklopnik ostane širok 23px in gumbe odreže. */
+  .hdr .hdr-right .tgl{flex:1 1 100%;order:-1;overflow:visible}
+  .hdr .hdr-right .tgl .tb{flex:1;min-height:40px;padding:9px 4px;font-size:.7rem}
+  /* Z dodanim gumbom "?" se je glava raztegnila na stiri vrstice — luna je
+     ostala sama spodaj. Izmerjeno: izbirnik sezone je jemal 174 px od 347.
+     Skrcimo ga; letnica je podatek, "(aktualna)" le okras in se sme odrezati. */
+  #season-select{max-width:104px;font-size:.74rem;padding:8px 8px}
+  .hdr .hdr-icon-btn{width:34px;height:34px;font-size:.9rem}
+
+  /* Kartica prve/žive tekme: mreža, da se Šentjur ne prelomi pod rezultat. */
+  .ps-match{grid-template-columns:1fr auto 1fr;gap:10px}
+
+  /* Kartice statističnih poudarkov so na 375px široke ~165px: polno ime je
+     odrezalo v "Sreten Knež…". Namesto tritočkovnika pokažemo "S. Knežević". */
+  .nm-full{display:none}
+  .nm-short{display:inline}
+
+  /* GOSTA TABELA: 25 stolpcev na 375px se mora drsati, a ob drsenju izgubiš
+     ime igralca in ne veš več, čigava je vrstica. Prvi stolpec zato prilepimo
+     na levi rob. Ozadje mora biti neprosojno, sicer skozenj drsijo številke. */
+  /* Ime igralca je jemalo 265 od 375px, za šest števil je ostalo ~110px.
+     Specifičnost .tw .st mora preseči kasnejši .st td:first-child{min-width:160px}. */
+  .tw .st th:first-child,.tw .st td:first-child{
+    position:sticky;left:0;min-width:0;max-width:124px;
+    overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--border2)}
+  .tw .st tbody td:first-child{background:var(--bg);z-index:3}
+  .tw .st thead th:first-child{background:var(--card2);z-index:6}
+  .st{font-size:.72rem}
+  .st td{padding:11px 5px}
+  .st th{padding:10px 5px}
+
+  /* TIPALNE TARČE: klikljivo je bilo samo besedilo (ime igralca 142x15,
+     ime ekipe v lestvici 28x18). Napis raztegnemo čez celico, navpični
+     padding z negativno marginico pa ne spremeni višine vrstice. */
+  .pname-link{display:block;padding:11px 0;margin:-11px 0}
+  /* BOXSCORE V TEKMI: tabela ima 10 stolpcev in se pri 375 px drsa vodoravno
+     (492 px vsebine v 333 px okvirju). Prvi stolpec je bil pri tem izgubljen —
+     ob pogledu na 3T, PM ali EFE se ni vec vedelo, cigava je vrstica. Lepimo
+     ga na levi rob. Ozadje mora biti neprosojno (vrstice ga nimajo), sicer
+     skozenj drsijo stevilke. Inline min-width:140px na <th> prebijemo z
+     !important, da ime ne poje polovice sirine. */
+  #mo-tab-box table th:first-child,
+  #mo-tab-box table td:first-child{
+    position:sticky;left:0;z-index:2;min-width:0!important;
+    background:var(--card);box-shadow:1px 0 0 var(--border2)}
+  #mo-tab-box table thead th:first-child{z-index:3;background:var(--card2)}
+  #mo-tab-box .box-player{
+    display:inline-block;max-width:108px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+
+  /* Tritočkovnik na celici ni deloval: v samodejni postavitvi tabele brskalnik
+     max-width na <td> prezre (celica je merila 145px namesto 124px), poleg tega
+     pa .pname-link zgoraj postane blok, ki ga obrezovanje celice ne zajame —
+     imena so se sekala sredi črke ("Dewayne Stewart J"). Omejimo torej napis
+     sam; s tem se skrči tudi celica. Letnico ob imenu v tej gosti tabeli
+     skrijemo, vidna je na profilu igralca. */
+  .tw .st td:first-child .pname-link{
+    max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tw .st .pl-born{display:none}
+  /* .standings-table … mora preseči kasnejši .team-clickable{padding:2px 0} */
+  .standings-table .std-team-name{display:block;width:100%;padding:11px 0;margin:-11px 0}
+
+  /* Rezultati v pajku končnice so podatek, ne oznaka — 9.6px je premalo.
+     Specifičnost mora preseči kasnejši osnovni .pbgame{font-size:.6875rem}. */
+  .pbracket .pbgame{font-size:.72rem}
+  .pbracket .pbseries-tag{font-size:.6875rem}
+
+  .team-hdr{flex-wrap:wrap;gap:10px 12px;padding:14px}
+  .tname{font-size:1.15rem;line-height:1.15}
+  .tstats{margin-left:0;width:100%;gap:0;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px}
+  .tstats .ts{flex:1;text-align:center}
+  /* Tekme na mobilnem: osnovni vertikalni layout je že OK, le manjše mere */
+  .live-score{font-size:1.75rem;min-width:56px;align-self:center}
+  /* Domača ekipa ima v DOM najprej ime, gostujoča najprej grb. Na namizju je
+     to zrcalno in deluje, v stolpcu na telefonu pa je pri eni ekipi ime nad
+     grbom, pri drugi pod njim. Vrstni red zato poenotimo: grb, ime, oznaka. */
+  /* MLADI: izbirnik držav (4 zastave + zvezdica) je širok 460px in je sam
+     povzročal vodoravno drsenje CELE strani. Naj se prelomi v dve vrstici. */
+  /* STAROST: kartici najmlajši/najstarejši sta v mreži 1fr 1fr, ki se pod
+     vsebino ne more skrčiti — skupaj 460px je širilo celo stran. Drug pod
+     drugo. */
+  .age-extremes{grid-template-columns:1fr!important}
+
+  .ml-seg.ml-country-seg{display:flex;flex-wrap:wrap;justify-content:center;
+    max-width:100%;gap:4px}
+  .ml-seg.ml-country-seg>*{flex:0 0 auto}
+
+  /* Trije filtri so vsak zasedli svojo vrstico, ker privzeti min-width:auto
+     spusti <select> ne dovoli skrčiti pod najdaljšo možnost ("Sortiraj: nad
+     letnikom"). Pred prvim podatkom je bilo tako pet vrstic krmilnikov. Z
+     min-width:0 se letniki in ekipe postavijo v isto vrstico, sortiranje z
+     najdaljšimi napisi pa se prelomi v svojo. */
+  .ml-ctrls select{min-width:0;max-width:none}
+
+  /* IZPOSTAVLJENA TEKMA: rezultat pri 2.6rem ne gre v eno vrstico, zato je
+     "71" ostal zgoraj, "87" pa padel v naslednjo vrstico — vsaka ekipa svoj
+     rezultat drugje. Manjša pisava, nowrap in stolpci, ki se smejo skrčiti. */
+  .fmatch{padding:18px 16px}
+  .fmatch-teams{gap:10px}
+  .fmatch-team{min-width:0}
+  .fmatch-vs{min-width:0}
+  .fmatch-score{font-size:1.75rem;white-space:nowrap}
+  .fmatch-score span{font-size:inherit!important}
+  .fmatch-tname{font-size:.95rem;line-height:1.2}
+  .fmatch-cd{font-size:1.5rem;white-space:nowrap}
+  .fmatch-meta{font-size:.6875rem;margin-top:10px}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SMER A — "sportni medij" (izbrano 10.10.2026)
+   Nevtralne sive, ena poudarna barva lige, stevilke in naslovi v ozki
+   pisavi Barlow Condensed, besedilo v Inter. Namenoma NA KONCU sloga, da
+   prevlada nad starimi pravili (tudi mobilnimi).
+   ══════════════════════════════════════════════════════════════════ */
+/* Naslovi razdelkov: ozka pisava, velike crke. Barvna crta je odsla —
+   vsak razdelek je imel svojo barvo in zaslon je bil mavricen. */
+.sec-head{font-family:var(--fd)!important;font-weight:700!important;font-size:1.3rem!important;text-transform:uppercase;letter-spacing:.01em!important;color:var(--text)!important;gap:8px}
+.sec-head::before{display:none!important}
+.pregled-sec-h{font-family:var(--fd);font-weight:700;font-size:1.3rem;text-transform:uppercase;letter-spacing:.01em}
+.mo-section-title{font-family:var(--fd)!important;font-weight:700!important;font-size:1.15rem!important;letter-spacing:.01em!important;color:var(--text)!important}
+.hero-title{font-family:var(--fd);text-transform:uppercase;letter-spacing:0;line-height:.86}
+.hdr-title{font-family:var(--fh);font-weight:700;letter-spacing:-.015em}
+
+/* Kontrolniki v berljivi pisavi (prej pisalni stroj) */
+select,input,textarea,.tb,.si,.gloss-k{font-family:var(--fm)!important}
+.tb{text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:600}
+/* Stikala: aktivna moznost je bela "tabletka", ne oranzna ploskev —
+   oranzna ostane za eno stvar na zaslonu (poudarek lige). */
+.tgl{border:none;background:var(--card2);border-radius:999px;padding:3px;gap:2px}
+.tb{background:transparent;border-radius:999px;color:var(--sub)}
+.tb:hover{color:var(--text)}
+.tb.active{background:var(--text);color:var(--bg)}
+
+/* Stevilke: ozka pisava je nizja — malo vec velikosti in teze */
+.pstat-val,.fstat-val,.hcard-val,.sv,.pp-hs-v,.hs-v,.tp-st-v,.live-score,.mo-hero-score,.fmatch-score{font-family:var(--fd)!important;font-weight:700!important;letter-spacing:0!important}
+
+/* Kartice: ravne ploskve brez prelivov in sence, en radij */
+.pregled-card,.hero-card,.lc,.live-card,.nerd-card,.att-card,.scard,.fstat,.pregled-stat,.pregled-res{border-radius:var(--r-lg)!important;box-shadow:none!important}
+
+/* ── Smer A: Pregled ── */
+.stran-h{margin:4px 0 20px}
+.stran-h h1{font-family:var(--fd);font-weight:700;font-size:2.2rem;line-height:1;text-transform:uppercase;letter-spacing:.005em}
+.stran-sub{font-size:.85rem;color:var(--mut);margin-top:6px}
+.hero-bg{display:none}
+.hero-card:hover{border-color:var(--border2)!important;box-shadow:none!important}
+.hero-badge{background:none!important;padding:0!important;color:var(--acc)!important;text-transform:none!important;letter-spacing:.01em!important;font-size:.78rem!important;font-family:var(--fm)!important}
+.hero-name{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;line-height:.95!important}
+.hero-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ek-pika{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hs-l{text-transform:none!important;letter-spacing:0!important;font-size:.75rem!important;font-weight:500!important}
+.hero-card-cta{color:var(--text)!important;background:transparent!important;border:1px solid var(--border2)!important;font-family:var(--fm)!important;font-weight:600!important}
+.hero-card:hover .hero-card-cta{background:var(--card2)!important}
+.pregled-card::before,.pregled-stat::before{display:none!important}
+.pregled-card:hover,.pregled-stat:hover,.pregled-res:hover{transform:none!important;border-color:var(--border2)!important;box-shadow:none!important}
+.pregled-card-h{font-family:var(--fd)!important;font-size:1.05rem!important;letter-spacing:.01em!important;color:var(--text)!important;font-weight:700!important}
+.pregled-card-h span{color:var(--mut);font-family:var(--fm);text-transform:none;font-size:.75rem;font-weight:500;margin-left:6px}
+.verj-st{font-family:var(--fd);font-weight:700;font-size:1.05rem;min-width:44px}
+.verj-tr{flex:1;height:6px;border-radius:3px;overflow:hidden;display:flex;gap:2px;background:transparent}
+.verj-tr div{border-radius:3px}
+.rang{font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--mut);min-width:18px}
+.rang.prvi{color:var(--acc)}
+.vr{font-family:var(--fd);font-weight:700;font-size:1.15rem}
+.pstat-ic{color:var(--mut)}
+.pstat-lab{text-transform:none!important;letter-spacing:0!important;font-size:.78rem!important;font-weight:500!important}
+.pstat-val{font-size:2rem!important}
+.pres-date{text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
+.hs-v{font-size:2.5rem}
+.hero-meta{display:block!important}
+.ek-pika{margin-right:6px;vertical-align:1px}
+@media(max-width:640px){
+  .stran-h h1{font-size:1.9rem}
+  /* stiri stevilke v eni vrsti (prej 2x2): kartica je nizja, zato portret
+     v ozkem stolpcu ni vec obrezan na obraz */
+  .hero-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;margin-top:12px!important;padding-top:10px!important}
+  .hero-stat{padding-left:8px!important;border-left:1px solid var(--border)!important}
+  .hero-stat:first-child{padding-left:0!important;border-left:none!important}
+  .hs-v{font-size:1.55rem!important}
+  .hs-l{font-size:.6875rem!important}
+  .hero-img{object-position:center 12%!important}
+  .hero-card-cta{align-self:flex-start;padding:6px 12px!important;font-size:.75rem!important}
+  .hero-top{gap:8px!important}
+}
+
+/* ── Smer A: Lestvica ── */
+.std-pos{background:none!important;box-shadow:none!important;color:var(--mut)!important;font-family:var(--fd)!important;font-weight:700!important;font-size:1rem!important;width:22px!important}
+.std-pos.p1,.std-pos.p2,.std-pos.p3{color:var(--text)!important}
+.std-pos.zone-cl::before,.std-pos.zone-rel::before{width:3px!important;height:22px!important;left:-10px!important}
+.std-tc{font-family:var(--fd);font-weight:700;font-size:1.1rem}
+.standings-table td{border-bottom:1px solid var(--border)!important}
+.standings-table th{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--mut)!important}
+.form-dot{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;font-size:.75rem!important;font-weight:700!important;padding:0 1px}
+.form-dot.w{color:#22c55e!important}
+.form-dot.l{color:var(--mut)!important}
+.std-legend{font-size:.75rem!important}
+
+.vrst-tabela{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.vrst{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--border)}
+.vrst:first-child{border-top:none}
+.vrst .rang{width:20px;text-align:center}
+.vrst-ime{flex:1;min-width:0;font-weight:600;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrst-bar{width:140px;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;flex-shrink:0}
+.vrst-bar .elo-bar-fill{height:100%;background:var(--sub);border-radius:3px}
+.vrst:first-child .vrst-bar .elo-bar-fill{background:var(--acc)}
+.vrst .vr{min-width:46px;text-align:right}
+.vrst-op{font-size:.75rem;color:var(--mut);min-width:96px;text-align:right}
+@media(max-width:640px){.vrst-bar{width:60px}.vrst-op{display:none}}
+/* Aktivni zavihek v glavnem meniju: bel tekst in crta pod njim, ne oranzna tabletka */
+.nav-row .nb.active{background:transparent!important;color:var(--text)!important;border-color:transparent!important;box-shadow:none!important}
+
+/* ── Smer A: kartica tekme ── */
+.live-card.lc-a{background:var(--card)!important;padding:0 0 4px}
+.live-card.lc-a:hover{transform:none!important;border-color:var(--border2)!important}
+.live-card.lc-a.is-live{border-color:rgba(239,68,68,.45)!important;box-shadow:none!important}
+.live-card.lc-a.is-today{border-color:var(--border2)!important}
+.lc-glava{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px 6px;font-size:.75rem;color:var(--mut)}
+.lc-glava>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lc-st{flex-shrink:0;font-weight:600;color:var(--sub)}
+.lc-ura{font-family:var(--fd);font-size:1rem;color:var(--text)}
+.lc-zivo{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;color:#ef4444;font-weight:700}
+.lc-zivo i{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:livePulse 1.4s ease infinite}
+.lc-vrsta{display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:.92rem;color:var(--sub)}
+.lc-vrsta.zm{color:var(--text);font-weight:600}
+.lc-vrsta.po .lc-ime,.lc-vrsta.po .lc-rez{color:var(--mut)}
+.lc-vrsta img{width:26px!important;height:26px!important;flex-shrink:0}
+.lc-ime{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-rez{font-family:var(--fd);font-weight:700;font-size:1.45rem;line-height:1;color:var(--text)}
+.lc-noga{padding:6px 14px 8px;font-size:.75rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── Smer A: izpostavljena tekma in krogi ── */
+.fmatch{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:var(--r-lg)!important}
+.fmatch::before,.fmatch::after{display:none!important}
+.fmatch:hover{transform:none!important;box-shadow:none!important;border-color:var(--border2)!important}
+.fmatch-label{letter-spacing:.01em!important;text-transform:none!important;font-size:.8rem!important;font-weight:600!important}
+.fmatch-tname{font-family:var(--fm)!important;font-weight:600!important;font-size:1.05rem!important;letter-spacing:-.01em!important;color:var(--text)}
+.fmatch-cd{font-family:var(--fd)!important;font-weight:700!important;font-size:2rem!important;color:var(--text)!important}
+.fmatch-cd-lbl{text-transform:none!important;letter-spacing:0!important;font-size:.75rem!important}
+.fmatch-meta{font-size:.78rem!important}
+.round-title{font-family:var(--fd)!important;font-weight:700;font-size:1.25rem!important;letter-spacing:.01em!important;color:var(--text)!important;text-transform:uppercase;border-bottom:none!important}
+
+/* ── Smer A: Vodilni ── */
+.fstat::before{display:none!important}
+.fstat:hover{transform:none!important;box-shadow:none!important;border-color:var(--border2)!important}
+.fstat-lbl{text-transform:none!important;letter-spacing:0!important;font-size:.78rem!important}
+.fstat-val{color:var(--text)!important;font-size:2rem!important}
+.hcard{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:var(--r-lg)!important}
+.hcard::before,.hcard::after{display:none!important}
+.hcard:hover{transform:none!important;border-color:var(--border2)!important}
+.hcard-rank{color:var(--border2)!important;font-family:var(--fd)!important;font-weight:700!important}
+.hcard-cat{color:var(--acc)!important;text-transform:none!important;letter-spacing:.01em!important;font-size:.78rem!important;font-weight:600}
+.hcard-val{text-shadow:none!important;color:var(--text)!important;font-size:3.2rem!important}
+.hcard-name{color:var(--text)!important;font-family:var(--fd)!important;text-transform:uppercase;font-size:1.25rem!important;letter-spacing:.01em!important}
+.hcard-team{color:var(--sub)!important}
+.hcard-photo{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;filter:none!important;border-radius:12px;margin-bottom:12px}
+/* seznami vodilnih: vrednost bela, ekipa siva, rang brez zlate */
+.lrv{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700!important;font-size:1.15rem!important}
+.lrtm{color:var(--mut)!important}
+.lrk{color:var(--mut)!important;font-family:var(--fd)!important;font-weight:700!important}
+.lrk.g{color:var(--acc)!important}
+.hcard-share{background:var(--card2)!important;border-color:var(--border2)!important;backdrop-filter:none!important}
+.lct{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700;text-transform:uppercase;font-size:1.05rem!important;letter-spacing:.01em!important}
+
+/* ── Smer A: profil igralca ── */
+.pp-hero{background:var(--card)!important;border-bottom:1px solid var(--border)}
+.pp-hero::before,.pp-hero::after{display:none!important}
+.pp-hero-name{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;text-shadow:none!important;color:var(--text)!important;line-height:.92!important}
+.pp-hero-meta{color:var(--sub)!important}
+.pp-hero-signature .sv{font-family:var(--fd)!important;font-weight:700!important;color:var(--text)!important;text-shadow:none!important;letter-spacing:0!important}
+.pp-hero-signature .sl{color:var(--mut)!important;text-transform:none!important;letter-spacing:0!important;font-size:.78rem!important}
+.pp-hs{background:var(--card2)!important;border:1px solid var(--border)!important}
+.pp-hs-v{color:var(--text)!important;font-size:1.9rem!important}
+.pp-hs-l{color:var(--mut)!important;text-transform:none!important;letter-spacing:0!important;font-size:.75rem!important}
+.pp-hero-share{background:transparent!important;border:1px solid var(--border2)!important;color:var(--text)!important;backdrop-filter:none!important}
+.pp-photo{border:none!important;box-shadow:none!important;border-radius:12px!important}
+.adv-val{color:var(--text);font-family:var(--fd)!important;font-weight:700!important;font-size:1rem!important}
+.adv-bar-wrap{height:6px!important;background:var(--card2)!important}
+
+.pp-section-title{font-family:var(--fd)!important;font-weight:700;font-size:1.15rem!important;letter-spacing:.01em!important;color:var(--text)!important}
+.pp-table td:first-child{font-family:var(--fm)!important;font-size:.8rem!important}
+.pp-table td{border-bottom:1px solid var(--border)!important;font-size:.82rem}
+.pp-table th{text-transform:none!important;letter-spacing:0!important;font-weight:500}
+
+/* ── Smer A: stran tekme ── */
+.mo-hero{background:var(--card)}
+.mo-hero::before{display:none!important}
+.mo-hero-tname{font-family:var(--fm)!important;font-weight:600!important;font-size:1.15rem!important;color:var(--text)}
+.mo-hero-score{font-size:4.6rem}
+.mo-hero-wlabel{background:none!important;border:none!important;padding:0!important;color:var(--acc)!important;text-transform:none!important;letter-spacing:.01em!important;font-size:.78rem!important;font-weight:600}
+.mo-hero-meta{font-size:.8rem!important}
+@media(max-width:640px){.mo-hero-score{font-size:3.2rem!important}.mo-hero-tname{font-size:.95rem!important}}
+
+.box-toc{font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--text)}
+.box-player{border-bottom-color:var(--border2)!important}
+
+/* Imena v prvem stolpcu tabel v berljivi pisavi (prej stevilska) */
+.st th:first-child,.st td:first-child,.at td:first-child{font-family:var(--fm)!important}
+.stran-h h1{display:flex;align-items:center;gap:8px}
+
+/* ── Smer A: Ekipe ── */
+.team-hdr{background:var(--card)!important;border-color:var(--border)!important;border-radius:var(--r-lg)!important}
+.team-hdr::after{display:none!important}
+.team-hdr .tname{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;color:var(--text)!important;font-size:1.8rem!important;line-height:1}
+.team-hdr .tsv{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700!important}
+.team-hdr .tsl{text-transform:none!important;letter-spacing:0!important}
+
+/* ── Smer A: MVP ── */
+.mvpk{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;cursor:pointer}
+.mvpk:hover{border-color:var(--border2)}
+.mvpk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.mvpk-lbl{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mut);margin-bottom:6px}
+.mvpk-ime{font-family:var(--fd);font-weight:700;font-size:1.3rem;text-transform:uppercase;line-height:1;letter-spacing:.005em}
+.mvpk-ek{font-size:.78rem;color:var(--sub);margin-top:4px}
+.mvpk-ocena{font-family:var(--fd);font-weight:700;font-size:2.2rem;line-height:1}
+.mvpk-st{display:flex;gap:16px;flex-wrap:wrap;padding-right:40px}
+.mvpk-v{font-family:var(--fd);font-weight:700;font-size:1.15rem;line-height:1}
+.mvpk-l{font-size:.6875rem;color:var(--mut);margin-top:2px}
+.mvpk-deli{position:absolute;right:14px;bottom:14px;width:30px;height:30px;border-radius:9px;border:1px solid var(--border2);display:grid;place-items:center;color:var(--sub)}
+.mvpk-deli:hover{background:var(--card2);color:var(--text)}
+
+.mvp-hero{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:var(--r-lg)!important}
+.mvp-hero::before,.mvp-hero-glow{display:none!important}
+.mvp-hero:hover{transform:none!important;box-shadow:none!important;border-color:var(--border2)!important}
+.mvp-hero-badge{background:none!important;border:none!important;padding:0!important;color:var(--acc)!important;text-transform:none!important;letter-spacing:.01em!important;font-size:.8rem!important}
+.mvp-hero-name{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;text-shadow:none!important;color:var(--text)!important}
+.mvp-hero-team{color:var(--sub)!important}
+.mvp-hs .v{font-family:var(--fd)!important;font-weight:700!important;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+.mvp-hs .l{color:var(--mut)!important;text-transform:none!important;letter-spacing:0!important}
+
+/* ── Smer A: kartice brez barvnih crt (Iskanje, ...) ── */
+.scard::before,.hero-lg::before{display:none!important}
+.scard:hover{transform:none!important;box-shadow:none!important;border-color:var(--border2)!important}
+.scard-team{color:var(--sub)!important}
+.scard-st .v{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700!important;font-size:1.15rem}
+.scard-st .l{text-transform:none;letter-spacing:0}
+.search-panel label,.search-panel .lbl{text-transform:none!important;letter-spacing:0!important}
+
+/* ── Smer A: Mladi ── */
+.ml-seg{border:none!important;border-radius:999px!important}
+.ml-seg button{border-radius:999px!important}
+.ml-seg button.active{background:var(--text)!important;color:var(--bg)!important}
+.ml-hero h2{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;color:var(--text)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+
+/* ── Smer A: Rekordi ── */
+.rek-t{font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--text);margin-bottom:8px}
+.rek-v{font-family:var(--fd);font-weight:700;font-size:1.25rem;color:var(--text)}
+
+/* ── Smer A: nerd kartice ── */
+.nerd-card-title{font-family:var(--fd)!important;font-weight:700!important;font-size:1.1rem!important;text-transform:uppercase;letter-spacing:.01em!important;color:var(--text)!important}
+.nerd-team{color:var(--mut)!important}
+.nerd-val{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700!important;font-size:1.15rem!important}
+.nerd-bar-wrap{background:var(--card2)!important}
+
+/* ── Smer A: analitika ──
+   V tabelah je imel vsak stolpec svojo barvo (oranzna, vijolicna, modra ...),
+   imena ekip so bila v barvah ekip. Besedilo v teh barvah postane belo;
+   zelena in rdeca ostaneta, ker pomenita dobro/slabo (+/−, zmaga/poraz). */
+:is(#tab-sodniki,#tab-napovedi,#tab-teamstats,#tab-belo,#tab-power,#tab-obisk,#tab-compare,#tab-starost,#tab-h2h,#tab-seznum,#tab-race,#tab-nerd) [style*="color:#"]:not([style*="color:#22c55e"]):not([style*="color:#16a34a"]):not([style*="color:#ef4444"]):not([style*="color:#f87171"]):not([style*="color:#dc2626"]):not([style*="color:#34d399"]):not([style*="color:#10b981"]):not([style*="color:#4ade80"]):not(.ek-pika){color:var(--text)!important}
+:is(#tab-sodniki,#tab-napovedi,#tab-teamstats,#tab-belo,#tab-power,#tab-obisk,#tab-compare,#tab-starost,#tab-h2h,#tab-seznum,#tab-race,#tab-nerd) [style*="color:var(--acc)"]{color:var(--text)!important}
+.belo-tier{color:var(--sub)!important;background:var(--card2)!important;border-color:var(--border)!important}
+.belo-pod-rank{color:var(--mut)!important}
+.belo-pod-val{color:var(--text)!important;font-family:var(--fd)!important}
+
+.belo-pod-card::before{display:none!important}
+.belo-pod-card.gold{border-color:var(--border2)!important}
+.belo-pod-card:hover{transform:none!important;box-shadow:none!important}
+.belo-pod-photo{border-color:var(--border2)!important}
+
+/* ── Smer A: profil ekipe ── */
+.tp-hero{background:var(--card)!important;border-bottom:1px solid var(--border)}
+.tp-hero::before,.tp-hero::after{display:none!important}
+.tp-name{font-family:var(--fd)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.005em!important;color:var(--text)!important;text-shadow:none!important}
+.tp-st{background:var(--card2)!important;border:1px solid var(--border)!important}
+.tp-st-v{color:var(--text)!important;font-family:var(--fd)!important;font-weight:700!important;font-size:1.9rem!important}
+.tp-st-l{color:var(--mut)!important;text-transform:none!important;letter-spacing:0!important;font-size:.75rem!important}
+
+/* ── Boxscore: igralec po cetrtinah ── */
+.bx-cb{width:15px;height:15px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--acc);cursor:pointer}
+.bxq{display:none}
+.bxq.on{display:block;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;margin:0 0 12px}
+.bxq-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.88rem;margin-bottom:8px}
+.bxq-x{display:block;margin:10px 0 0 auto;background:none;border:1px solid var(--border2);color:var(--sub);border-radius:999px;padding:6px 14px;font-family:var(--fm);font-size:.78rem;cursor:pointer}
+.bxq-x:hover{color:var(--text)}
+.bxq-t-tab{width:100%;border-collapse:collapse;font-size:.8rem}
+.bxq-t-tab th{font-weight:500;color:var(--mut);text-align:center;padding:4px 8px;white-space:nowrap}
+.bxq-t-tab td{text-align:center;padding:5px 8px;border-top:1px solid var(--border);white-space:nowrap}
+.bxq-t-tab td.bxq-l{text-align:left;color:var(--sub);padding-left:0}
+.bxq-t-tab td.bxq-t{font-family:var(--fd);font-weight:700;font-size:.95rem}
+.bxq-t-tab td.bxq-0{color:var(--mut)}
+.bxq-t-tab tr:first-child td:not(.bxq-l):not(.bxq-0){font-family:var(--fd);font-weight:700;font-size:1rem}
+.bxq-op{font-size:.75rem;color:var(--mut);margin-top:8px}
+.bxq-prazno{font-size:.8rem;color:var(--mut);padding:6px 0}
+
+/* Zavihki v oknu tekme — prej brez sloga (sistemski gumbi) */
+.mo-tabs{display:inline-flex;gap:2px;background:var(--card2);border-radius:999px;padding:3px;margin:4px 0 14px}
+.mo-tab{background:transparent;border:none;color:var(--sub);font-family:var(--fm);font-size:.8rem;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
+.mo-tab:hover{color:var(--text)}
+.mo-tab.active{background:var(--text);color:var(--bg)}
+
+/* 2) Kartica za deljenje: nikoli visja od okna (prej odrezana, gumbi cez sliko) */
+#share-canvas{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);width:auto!important;max-width:100%}
+/* 5) Pregled: liho stevilo kartic — zadnja cez celo sirino, brez praznega mesta */
+@media(min-width:769px){.pregled-grid>:last-child:nth-child(odd){grid-column:1/-1}}
+.live-section-title{font-family:var(--fd)!important;font-weight:700;font-size:1.3rem!important;text-transform:uppercase;letter-spacing:.01em!important;color:var(--text)!important}
+.live-section-title[style*="#ef4444"]{color:#ef4444!important}
+
+/* Gumb "Peterka kola" ob naslovu razdelka */
+.vrsta-h{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+.peterka-btn{font-family:var(--fm);font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);background:transparent;border:1px solid var(--border2);border-radius:999px;padding:6px 14px;cursor:pointer;flex-shrink:0}
+.peterka-btn:hover{background:var(--card2)}
+
+/* Izbira cetrtine nad boxscorom */
+.box-cetrt{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--card2);border-radius:999px;padding:3px;margin:0 0 14px}
+.box-cetrt button{background:transparent;border:none;color:var(--sub);font-family:var(--fm);font-size:.8rem;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;min-width:44px}
+.box-cetrt button:hover{color:var(--text)}
+.box-cetrt button.active{background:var(--text);color:var(--bg)}
+
+/* Nove prijave (zavihek Prestopi) */
+.np-pod{font-family:var(--fm);font-size:.8rem;font-weight:500;text-transform:none;letter-spacing:0;color:var(--sub)}
+.np-opomba{font-size:.78rem;color:var(--mut);line-height:1.5;margin:-6px 0 14px;max-width:760px}
+.np-mreza{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-bottom:30px}
+.np-k{display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px 10px 10px;min-width:0}
+.np-k.ima{cursor:pointer}
+.np-k.ima:hover{background:var(--card2)}
+.np-foto{align-self:flex-start;width:56px;height:70px;border-radius:10px;object-fit:cover;object-position:50% 12%;background:var(--card2);flex-shrink:0}
+.np-tel{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow-wrap:anywhere}
+.np-ime{font-weight:700;font-size:.95rem;line-height:1.25}
+.np-meta{font-family:var(--fm);font-size:.72rem;color:var(--mut);margin-top:-2px}
+.np-ek{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;min-width:0}
+.np-ek span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-od{font-size:.75rem;color:var(--sub);line-height:1.35}
+.np-desno{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex-shrink:0;gap:6px}
+.np-dat{font-family:var(--fd);font-weight:700;font-size:1.25rem;line-height:1}
+.np-pred{font-family:var(--fm);font-size:.6875rem;color:var(--mut);margin-top:2px}
+.np-st{font-family:var(--fm);font-size:.72rem;color:var(--text);margin-top:2px}
+.np-st.ne{color:var(--mut)}
+.np-odj{font-family:var(--fm);font-size:.6875rem;color:var(--red);white-space:nowrap}
+@media(max-width:480px){.np-mreza{grid-template-columns:1fr}}
+/* ═══ TELEFON — pregled 7.11.2026 (izmerjeno pri 375 in 320 px) ═══ */
+.preverjeno{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mut);margin:10px 2px 0;line-height:1.4}
+.preverjeno .ic{width:14px;height:14px;flex-shrink:0;color:var(--green)}
+.preverjeno.ne,.preverjeno.ne .ic{color:var(--red)}
+/* Igralci brez ozadja */
+.hero-photo.z-izrezom{background:radial-gradient(95% 70% at 50% 100%,color-mix(in srgb,var(--hc) 70%,transparent),transparent 72%),linear-gradient(160deg,color-mix(in srgb,var(--hc) 30%,var(--card)),var(--card) 85%)}
+.hero-photo.z-izrezom::after{display:none}
+.hero-izrez{position:absolute;left:50%;bottom:0;height:92%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+.pp-photo-wrap.z-izrezom{width:118px;height:150px}
+.pp-izrez-oz{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:radial-gradient(85% 70% at 50% 100%,color-mix(in srgb,var(--hc) 75%,transparent),transparent 72%),color-mix(in srgb,var(--hc) 14%,var(--card2))}
+.pp-izrez{position:absolute;left:50%;bottom:0;height:95%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+@media(max-width:640px){.pp-photo-wrap.z-izrezom{width:84px;height:108px}}
+/* Peterke */
+.pt-seznam{display:flex;flex-direction:column;gap:8px}
+.pt-v,.pt-i{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,54px);gap:6px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px}
+.pt-i{cursor:pointer}
+.pt-imena{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:.8rem;font-weight:600;min-width:0}
+.pt-imena em,.pt-ime em{flex:0 0 100%;display:block;font-style:normal;font-weight:400;font-size:.72rem;color:var(--sub)}
+.pt-ime{font-weight:600;font-size:.85rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pt-ime small{display:block;font-weight:400;font-size:.72rem;color:var(--mut)}
+.pt-st{text-align:right}
+.pt-st b{display:block;font-family:var(--fd);font-weight:700;font-size:1.15rem;line-height:1.1}
+.pt-st i{font-style:normal;font-size:.6875rem;color:var(--mut)}
+.pt-prag{font-family:var(--fm);font-weight:400;font-size:.72rem;color:var(--mut);text-transform:none;letter-spacing:0;margin-left:6px}
+.pt-opomba{font-size:.75rem;color:var(--mut);line-height:1.5;margin-top:14px}
+.pt-profil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pt-profil>div{background:var(--card2);border-radius:var(--r-md);padding:10px;text-align:center}
+.pt-profil b{display:block;font-family:var(--fd);font-weight:700;font-size:1.4rem}
+.pt-profil i{font-style:normal;font-size:.72rem;color:var(--mut)}
+/* Karta metov */
+.km{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.km-levo{flex:1 1 300px;min-width:0}
+.km-desno{flex:1 1 230px;min-width:0}
+.km-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--card2)}
+.km-crta{fill:none;stroke:var(--sub);stroke-opacity:.5;stroke-width:.045}
+.km-z{fill:#22c55e;fill-opacity:.9}
+.km-g{fill:none;stroke:#ef4444;stroke-opacity:.75;stroke-width:.05}
+.km-krmila{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:10px}
+.km-krmila .box-cetrt{margin:0}
+.km-krmila .box-cetrt button{padding:6px 11px;min-width:0}
+.km-legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.72rem;color:var(--mut);margin-top:7px}
+.km-legenda span{display:inline-flex;align-items:center;gap:5px}
+.km-legenda i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.km-z-l{background:#22c55e}
+.km-g-l{border:1.5px solid #ef4444}
+.km-povz{font-size:.8rem;color:var(--sub);margin-bottom:6px}
+.km-vr{display:grid;grid-template-columns:minmax(0,1fr) 68px 40px 34px;gap:6px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.km-gl{font-size:.6875rem;color:var(--mut);padding-top:2px}
+.km-st,.km-p,.km-raz{text-align:right;font-family:var(--fm)}
+.km-st{color:var(--sub)}
+.km-p{font-weight:600}
+.km-izbira{gap:8px;margin-bottom:12px}
+.km-izbira select{flex:1 1 150px;min-width:0;max-width:240px}
+.km-vodilni{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.km-vk{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px}
+.km-vk-n{font-weight:700;font-size:.85rem;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.km-vk-n span{font-weight:400;font-size:.6875rem;color:var(--mut)}
+.km-vk-v{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:baseline;padding:5px 0;font-size:.8rem;cursor:pointer}
+.km-vk-v span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.km-vk-v em{font-style:normal;text-align:right;color:var(--mut);font-family:var(--fm);font-size:.72rem}
+@media(max-width:640px){
+  /* Glava v dveh vrsticah namesto treh (141 -> ~100 px, skoraj četrtina zaslona
+     je bila glava). Vrstica 1: naslov in ikone; vrstica 2: lige in sezona.
+     display:contents dvigne otroke .hdr-right v isto vrstico kot naslov. */
+  .hdr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;padding:8px 14px}
+  .hdr-right{display:contents}
+  .hdr-title{order:1;flex:1 1 40%;min-width:0}
+  #live-badge{order:2;font-size:0;padding:0;width:10px;height:10px;border-radius:50%;flex:none}
+  .hdr .cmdk-trigger{order:3;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;flex:none}
+  #pwa-install{order:4;width:34px;height:34px;padding:0;justify-content:center;flex:none}
+  #pwa-install .pwa-lbl{display:none}
+  .hdr .hdr-icon-btn{order:5;flex:none}
+  .hdr .hdr-right .tgl{order:7;flex:1 1 60%;min-width:0}
+  .hdr .hdr-right .tgl .tb{min-height:36px;padding:7px 4px}
+  #season-select{order:8;flex:none;height:38px;padding:6px 8px;max-width:92px}
+
+  /* Profil igralca: čez cel zaslon. Plavajoči gumb za zapiranje je ožil vsebino
+     za 52 px, zato ploščice niso segle do desnega roba. */
+  #player-overlay{padding:0;align-items:stretch}
+  .pp-modal{height:100dvh!important;max-height:100dvh;border:0;box-shadow:none}
+  .pp-close{position:fixed;float:none;top:calc(12px + env(safe-area-inset-top,0px));right:12px;margin:0;z-index:20;background:var(--card2)}
+  .pp-hero{border-radius:0}
+  .pp-hero-top{padding-right:44px}
+  #player-overlay button{min-height:34px}
+  #trend-chart-wrap button,.pp-section-title button{padding-left:12px;padding-right:12px}
+
+  /* Vodilni: filtri so vzeli 570 px, prva številka je bila pod pregibom. */
+  #tab-liga .filter-note{display:none}
+  #tab-liga .ctrls{gap:8px;margin-bottom:8px;margin-top:0}
+  #tab-liga .ctrls .tgl{flex:0 1 auto}
+
+  /* Preklopniki z več možnostmi: ena vrstica, odvečno se pomika (prej se je
+     "SCORING RUNS" prelomil in odrezal). */
+  .tab .tgl{overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .tab .tgl::-webkit-scrollbar{display:none}
+  .tab .tgl .tb{white-space:nowrap;flex:0 0 auto}
+
+  /* Dotik: najmanj 36 px; vprašaj ostane majhen, območje dotika pa ne. */
+  .hero-card-cta,.peterka-btn{min-height:36px;display:inline-flex;align-items:center}
+  .hcard-share,.mvpk-deli{width:36px;height:36px}
+  .info-tip{position:relative}
+  .info-tip::after{content:'';position:absolute;inset:-12px}
+}
+@media(max-width:400px){
+  /* Mreže z najmanjšo širino 300-340 px so na 320 px silile čez rob. */
+  .matches-grid,.srch-results,.nerd-grid,.np-mreza{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:340px){
+  .hdr-title{font-size:.95rem}
+}
+.filtri-vec{margin-bottom:12px}
+.filtri-vec>summary{cursor:pointer;font-size:.8rem;color:var(--sub);font-family:var(--fm);padding:8px 2px;list-style:none;display:flex;align-items:center;gap:6px}
+.filtri-vec>summary::-webkit-details-marker{display:none}
+.filtri-vec>summary::before{content:'›';font-size:1rem;transition:rotate .15s}
+.filtri-vec[open]>summary::before{rotate:90deg}
+@media(min-width:641px){.filtri-vec>summary{display:none}}

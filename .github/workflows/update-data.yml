@@ -164,6 +164,12 @@ jobs:
           python scripts/download_images.py --force --cleanup
         continue-on-error: true
 
+      - name: Imenik, kartice in potek tekem
+        if: github.event.inputs.mode != 'archive'
+        run: |
+          pip install --quiet pillow
+          python scripts/strani.py
+
       - name: Commit in push
         run: |
           git config --global user.name "GitHub Actions Bot"

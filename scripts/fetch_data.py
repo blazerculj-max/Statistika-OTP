@@ -59,7 +59,7 @@ ODVECNO_IGRALEC = ('twoPPerc', 'threePPerc', 'fTPerc', 'fgPerc', 'assistsTurnove
                    'efficiencyGameScore', 'fastBreakPointsAttempted', 'fastBreakPointsMade', 'usagePercentage',
                    'mVPVotes', 'offensiveRating', 'pER', 'pointsInThePaintAttempted', 'pointsInThePaintMade',
                    'secondChancePointsAttempted', 'secondChancePointsMade', 'trueShootingAttempts',
-                   'trueShootingPercentage', 'jerseyNumber', 'captain')
+                   'trueShootingPercentage', 'captain')
 OSVEZI_UR   = 5    # na koliko ur znova preberemo vse zapisnike sezone (vsak 6-urni zagon)
 
 def fetch_json(url, retries=3):
@@ -308,6 +308,12 @@ def fetch_stats_incremental(matches, existing_stats, osvezi=False):
             nov = d['data']
             odtis = hashlib.sha1(json.dumps(nov, sort_keys=True).encode()).hexdigest()[:16]
             staro = stats.get(str(m['id']))
+            if staro:
+                for side in ('firstTeam','secondTeam'):
+                    numbers = {p['playerId']:p.get('jerseyNumber') for p in nov.get(side,{}).get('playerStats',[])}
+                    for p in staro.get(side,{}).get('playerStats',[]):
+                        if numbers.get(p['playerId']) is not None:
+                            p['jerseyNumber'] = numbers[p['playerId']]
             if not staro or staro.get('_kzs') != odtis:
                 nov['_kzs'] = odtis
                 stats[str(m['id'])] = nov

@@ -24,7 +24,7 @@ const Court=(()=>{
   }
   function line(m){
     if(!done(m))return [];
-    const raw=matchStatsCache[m.id]?.scoreChanges||[],last=raw.at(-1);
+    const raw=Portal.fix(m.id)?.rows||matchStatsCache[m.id]?.scoreChanges||[],last=raw.at(-1);
     if(raw.length<2||last.score1!==m.firstTeamScore||last.score2!==m.secondTeamScore)return [];
     const rows=[{minute:0,score1:0,score2:0}];
     for(const x of raw){
@@ -48,13 +48,13 @@ const Court=(()=>{
     const btn=el('ct-play');if(btn)btn.textContent='▶ Predvajaj';
   }
   function replay(m){
-    const t=turning(m);if(!t)return '';
+    const t=turning(m);if(!t)return done(m)?`<p id="pl-repair" data-mid="${m.id}" class="ct-meta">Minutni potek ni dovolj zanesljiv za predvajanje.</p>`:'';
     const {points,diffs,idx,lead,down,team}=t;
     const mx=Math.max(1,...diffs.map(Math.abs));
     const pick=(i,label)=>`<button onclick="Court.seek(${i})">${label} · ${points[i].minute}′</button>`;
     const max=diffs.indexOf(Math.max(...diffs));
     return `<section class="ct-panel ct-replay" id="ct-replay" data-mid="${m.id}">
-      <div class="ct-row"><h2>Potek tekme</h2><span class="ct-meta" id="ct-minute">Konec tekme</span></div>
+      ${Portal.fix(m.id)?`<p class="ct-meta">${esc(Portal.fix(m.id).note)}</p>`:''}<div class="ct-row"><h2>Potek tekme</h2><span class="ct-meta" id="ct-minute">Konec tekme</span></div>
       <div class="ct-scoreline"><b>${esc(m.firstTeamName)}</b><strong id="ct-score">${result(m)}</strong><b>${esc(m.secondTeamName)}</b></div>
       <div class="ct-row ct-meta"><span>Razlika · ${esc(team)}</span><b id="ct-diff">${signed(diffs.at(-1))}</b></div>
       <div class="ct-plot" aria-hidden="true">${diffs.map((d,i)=>`<i data-i="${i}"><em style="top:${50-Math.max(0,d)*47/mx}%;height:${Math.max(.7,Math.abs(d)*47/mx)}%;background:var(--${d<0?'ct-blue':'acc'})"></em></i>`).join('')}</div>
@@ -100,7 +100,7 @@ const Court=(()=>{
     if(!selected.length||!Object.keys(matchStatsCache).length)return '';
     const label=getRoundLabel(selected[0]),map=makeMap(),cards=[];
     const card=(tag,title,sub,id,kind='match')=>cards.push(`<button class="ct-story" onclick="${kind==='player'?'openPlayerByPid':'SKL.match'}(${+id})"><span class="ct-kicker">${esc(tag)} ↗</span><strong>${esc(title)}</strong><small>${esc(sub)}</small></button>`);
-    const comeback=selected.map(m=>({m,t:turning(m)})).filter(a=>a.t?.down>=5).sort((a,b)=>b.t.down-a.t.down)[0];
+    const comeback=selected.filter(m=>!Portal.fix(m.id)).map(m=>({m,t:turning(m)})).filter(a=>a.t?.down>=5).sort((a,b)=>b.t.down-a.t.down)[0];
     if(comeback){
       const {m,t}=comeback;
       card('Preobrat',t.team+' · od −'+t.down+' do zmage',t.points[t.idx].minute+'. minuta · '+teams(m).join(' – ')+' · '+result(m),m.id);
@@ -456,7 +456,7 @@ const Court=(()=>{
   }
   let origin=null,start=null;
   document.addEventListener('click',e=>{
-    const photo=e.target.closest('.sk-leader,.sk-player,.ct-versus button,.srch-card')?.querySelector('img.sk-plain,.sk-portrait img,.sk-avatar img,.srch-photo');
+    const photo=e.target.closest('.sk-leader,.sk-player,.ct-versus button,.srch-card,.pl-row')?.querySelector('img.sk-plain,.sk-portrait img,.sk-avatar img,.srch-photo');
     origin=photo?{rect:photo.getBoundingClientRect(),at:performance.now()}:null;
   },true);
   function portrait(){
@@ -489,7 +489,7 @@ const Court=(()=>{
     ${top?`<button class="ct-btn" onclick="Studio.open('star',${m.id})">Igralec tekme ↗</button>`:''}
     ${t?.down>0?`<button class="ct-btn" onclick="Studio.open('turn',${m.id})">Preobrat ↗</button>`:''}</div>`;
   }
-  return {esc,fmt,match,player,games,teams,result,turning,performances,other,selection:()=>selected,
+  return {followed:(lg,m)=>teams(m).some(t=>has({lg,kind:"team",id:norm(t)})),esc,fmt,match,player,games,teams,result,turning,performances,other,selection:()=>selected,
     stories,round,reveal,close,closed,popup,replay,seek,play,stop,tools,profile,years,preview,calendar,teamStar,playerStar,
     mine,toggle,search,refresh,visit,init,alertToggle,watchedGames,notify,league,score,positions,move,portrait};
 })();

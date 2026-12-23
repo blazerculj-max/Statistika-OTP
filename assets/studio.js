@@ -92,6 +92,34 @@ const Studio=(()=>{
     rect(76,157,72+120*ease(0,.15),10,4,orange);
     text('SLOVENSKA KOŠARKA',218,42,white,76,650,'left');
     text(d.lg+'   /   '+d.season,218,28,mut,1004,345,'right',true);
+    if(kind==='pack'){
+      text(d.title.toLocaleUpperCase('sl'),357,89,orange);
+      text(d.round+'. KOLO   /   '+d.completed+' OD '+d.total+' TEKEM',444,34,mut,540,914,'center',true);
+      const list=rows.length?rows:[['Ni dovolj podatkov','']];
+      if(p){
+        const id=p[F.pid];
+        if(images.get(id))photo(id,540,530,880,690);
+        else text(p[F.team],935,86,mut);
+        text(list[0][0],1330,97);
+        text(list[0][1],1480,67,orange);
+      }else{
+        const h=Math.min(196,1110/list.length),top=1080-h*list.length/2;
+        list.forEach(([a,b],i)=>{
+          const y=top+i*h;
+          rect(64,y,952,h*.92,Math.min(18,h*.16),i%2?'#1b2432':'#242f41');
+          if(h>=96&&a.length+b.length>34){
+            text(a,y+h*.29,Math.min(53,h*.42),white,100,868,'left');
+            text(b,y+h*.68,Math.min(49,h*.38),orange,100,868,'left');
+          }else{
+            text(a,y+h*.47,Math.min(52,h*.72),white,96,b?618:875,'left');
+            text(b,y+h*.47,Math.min(52,h*.70),orange,979,248,'right');
+          }
+        });
+      }
+      rect(76,1685,928,2,1,'#333c4b');
+      text('Blaž Erčulj    /    Slovenska košarka',1741,33,mut);
+      return;
+    }
     text(names[kind].toLocaleUpperCase('sl'),357,89,orange);
     const stamp=m?getRoundLabel(m)+'   /   '+new Date(m.dateTime).toLocaleDateString('sl-SI'):d.lg;
     text(kind==='five'?getRoundLabel(m):kind==='player'?p[F.team]:stamp,444,34,mut,540,914,'center',true);
@@ -219,5 +247,49 @@ const Studio=(()=>{
     }
     frame=requestAnimationFrame(tick);
   }
-  return {open,pick,cancel,run,save,movie};
+  // ZIP brez ponovnega stiskanja že stisnjenih PNG. Imena so v ASCII.
+  function zip(files){
+    const table=Uint32Array.from({length:256},(_,i)=>{
+      for(let j=0;j<8;j++)i=i&1?(i>>>1)^0xedb88320:i>>>1;
+      return i;
+    });
+    function header(...fields){
+      const a=new Uint8Array(fields.reduce((s,[n])=>s+n,0)),d=new DataView(a.buffer);
+      let offset=0;
+      for(const [n,v] of fields){d[n===2?'setUint16':'setUint32'](offset,v,true);offset+=n}
+      return a;
+    }
+    const chunks=[],dir=[];let offset=0;
+    for(const [file,data] of files){
+      const name=new TextEncoder().encode(file);
+      let crc=0xffffffff;
+      for(const b of data)crc=(crc>>>8)^table[(crc^b)&255];
+      const fields=[[2,20],[2,0],[2,0],[2,0],[2,33],[4,~crc],[4,data.length],[4,data.length],[2,name.length],[2,0]];
+      const h=header([4,0x04034b50],...fields);
+      chunks.push(h,name,data);
+      dir.push(header([4,0x02014b50],[2,20],...fields,[2,0],[2,0],[2,0],[4,0],[4,offset]),name);
+      offset+=h.length+name.length+data.length;
+    }
+    const end=header([4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,dir.reduce((s,x)=>s+x.length,0)],[4,offset],[2,0]);
+    return new Blob([...chunks,...dir,end],{type:'application/zip'});
+  }
+  async function bundle(slides,round,completed,total,progress){
+    const files=[],cv=document.createElement('canvas'),league=currentLeague;
+    cv.width=1080;cv.height=1920;
+    const d={lg:getLg().short,season:seasonLabel(),kind:'pack',images:new Map(),round,completed,total};
+    const people=slides.map(s=>s[2]).filter(Boolean);
+    await Promise.all([document.fonts.ready,...people.map(async p=>{
+      const id=p[F.pid],src=playerCutoutUrl(id)||playerPhotoUrl(id);
+      if(src&&new URL(src,location.href).origin===location.origin)d.images.set(id,await load(src));
+    })]);
+    for(const [i,[title,rows,p]] of slides.entries()){
+      progress.textContent=`${i+1} / 7 · ${title}`;
+      draw({...d,title,p,rows:rows.filter(Boolean)},cv,1);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      files.push([`0${i+1}-${['rezultati','lestvica','mvp','peterka','presenecenje','u21','rekordi'][i]}.png`,new Uint8Array(await blob.arrayBuffer())]);
+    }
+    download(zip(files),`${league}-kolo-${round}.zip`);
+    progress.textContent='Paket sedmih slik je pripravljen.';
+  }
+  return {bundle,open,pick,cancel,run,save,movie};
 })();

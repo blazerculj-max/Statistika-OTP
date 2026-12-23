@@ -41,6 +41,7 @@ const SKL = (() => {
     more.classList.toggle('sk-selected',!primary.includes(t)&&t!=='live');
     el('sk-league').value=currentLeague;
     document.body.dataset.view=t;
+    Portal.show(t);
     badge();
   }
   function badge(){
@@ -89,7 +90,7 @@ const SKL = (() => {
       const k=date+status;
       const hd=last===k?'':`<div class="sk-day"><span>${esc(date)}</span><span class="${now?'sk-now':''}">${status}</span></div>`;
       last=k;
-      const sub=[m.competitions?.[0]?.competitionPhaseGroupName,detail&&m.sportHallName,detail&&over&&m.attendance>0&&m.attendance+' gledalcev',now&&ls.quarter&&ls.quarter+'. četrtina',now&&ls.time].filter(Boolean).join(' · ');
+      const sub=[!over&&!now&&brezUre(m.dateTime)&&"Ura še ni objavljena",m.competitions?.[0]?.competitionPhaseGroupName,detail&&m.sportHallName,detail&&over&&m.attendance>0&&m.attendance+' gledalcev',now&&ls.quarter&&ls.quarter+'. četrtina',now&&ls.time].filter(Boolean).join(' · ');
       const points=over||now?`<b class="${over&&a<b?'sk-lost':''}">${esc(a??'–')}</b><i>:</i><b class="${over&&b<a?'sk-lost':''}">${esc(b??'–')}</b>`:esc(uraTekme(m.dateTime)||'–');
       return hd+`<button class="sk-game" data-score-id="${+m.id}" onclick="SKL.match(${Number(m.id)})"><span class="sk-line">${team(m.firstTeamName,over&&a<b)}<span class="sk-score ${now?'sk-now':''}">${points}</span>${team(m.secondTeamName,over&&b<a)}</span>${sub?`<span class="sk-venue">${esc(sub)}</span>`:''}</button>`;
     }).join('');
@@ -101,7 +102,7 @@ const SKL = (() => {
     const active=chosen||current(list);
     const idx=Math.max(0,groups.findIndex(g=>key(g[0])===active));
     const set=groups[idx];homeSet=set;
-    return `<div class="sk-head"><h2>${set.some(m=>live(m)||complete(m))?'Rezultati':'Spored'}</h2>${controls(groups,idx,true)}</div>${groupRows(set,false)}<div class="sk-end"><button class="sk-link" onclick="SKL.schedule()">Vse tekme →</button></div>`;
+    return `<div class="sk-head"><h2>${set.some(m=>live(m)||complete(m))?'Rezultati':'Spored'}</h2>${controls(groups,idx,true)}</div>${groupRows(set,false)}<div class="sk-end"><button class="sk-link pl-all" onclick="showTab('dan')">Tekmovalni dan ↗</button><button class="sk-link" onclick="SKL.schedule()">Vse tekme →</button></div>`;
   }
   function schedule(){
     const list=available(),m=list.find(m=>key(m)===(chosen||current(list)));
@@ -130,7 +131,7 @@ const SKL = (() => {
   }
   function upcoming(m){
     if(!m)return '';
-    return `<button class="sk-card sk-next" onclick="SKL.match(${Number(m.id)})"><span><span class="sk-tag">Naslednja tekma</span><span class="sk-pair"><span>${teamLogoHtml(m.firstTeamName,29)}${club(m.firstTeamName)}</span><i>–</i><span>${teamLogoHtml(m.secondTeamName,29)}${club(m.secondTeamName)}</span></span></span><span class="sk-date"><b>${esc(uraTekme(m.dateTime))}</b>${esc(new Date(m.dateTime).toLocaleDateString('sl-SI',{weekday:'short',day:'numeric',month:'short'}))}</span><span aria-hidden="true">›</span></button>`;
+    return `<button class="sk-card sk-next" onclick="SKL.match(${Number(m.id)})"><span><span class="sk-tag">Naslednja tekma</span><span class="sk-pair"><span>${teamLogoHtml(m.firstTeamName,29)}${club(m.firstTeamName)}</span><i>–</i><span>${teamLogoHtml(m.secondTeamName,29)}${club(m.secondTeamName)}</span></span></span><span class="sk-date"><b>${esc(uraTekme(m.dateTime)||'Brez ure')}</b>${esc(new Date(m.dateTime).toLocaleDateString('sl-SI',{weekday:'short',day:'numeric',month:'short'}))}</span><span aria-hidden="true">›</span></button>`;
   }
   function ranking(){
     const third=currentLeague==='liga3';
@@ -159,7 +160,7 @@ const SKL = (() => {
     const tag=profile?'div':'button';
     return `<${tag} class="sk-card sk-player ${profile?'sk-profile':''}" style="--team:${barvaEkipe(p[F.team])}" ${profile?'':'onclick="openPlayerByPid('+Number(p[F.pid])+')"'}><span class="sk-banner">
     <svg class="sk-art" viewBox="0 0 380 265" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g transform="rotate(-23 270 130)" stroke="white" opacity=".2"><circle cx="322" cy="124" r="112"/><circle cx="322" cy="124" r="124"/><path d="M10 114h480M322 -80v365M245 28Q370 124 245 220M399 28Q274 124 399 220"/></g></svg>
-    ${photo(p)}<span class="sk-copy"><span class="sk-tag">${profile?esc(p[F.team]):icon('pokal')+' Vodilni za MVP'}</span>
+    ${profile?Portal.jersey(p[F.pid]):""}${photo(p)}<span class="sk-copy"><span class="sk-tag">${profile?esc(p[F.team])+Portal.jersey(p[F.pid],true):icon('pokal')+' Vodilni za MVP'}</span>
     <span class="sk-first">${esc(name.join(' '))}</span><strong style="--letters:${Math.max(5,last.length)}">${esc(last)}</strong>
     <span class="sk-info">${profile?(p[F.born]?'Letnik '+esc(p[F.born])+' · '+age(p[F.born])+' let · ':''):esc(p[F.team])+' · '}${nTekem(p[F.T])}</span></span>${profile?'':'<span class="sk-go">↗</span>'}</span>
     <span class="sk-stats">${st.map(([s,v])=>`<span><b>${num(v/t)}</b>${s}</span>`).join('')}</span></${tag}>`;
@@ -167,7 +168,7 @@ const SKL = (() => {
   function dashboard(mvp,next){
     return `<div class="sk-grid"><div class="sk-stack"><div class="sk-card" id="sk-round">${roundPanel()}</div>${upcoming(next)}</div>
     <div class="sk-stack">${mvp?player(mvp.p):''}<div class="sk-card" id="sk-ranks">${ranking()}</div></div></div>
-    <div id="ct-home"></div><section id="ct-stories">${Court.stories(homeSet)}</section>
+    ${Portal.quick()}<div id="ct-home"></div><section id="ct-stories">${Court.stories(homeSet)}</section>
     <div class="sk-extra"><button onclick="openRoundCard('rd')">Peterka kola →</button>${mvp?`<button onclick="open2KCard(${P.findIndex(p=>p[F.pid]===mvp.p[F.pid])})">2K kartica →</button>`:''}
     <button onclick="showTab('napovedi')">Napovedi →</button><button onclick="showTab('live')">V živo →</button></div>`;
   }
